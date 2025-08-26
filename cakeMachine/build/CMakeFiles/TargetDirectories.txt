@@ -1,0 +1,3 @@
+/Users/nicholashanson/Repos/cake/cakeMachine/build/CMakeFiles/cakeMachine.dir
+/Users/nicholashanson/Repos/cake/cakeMachine/build/CMakeFiles/edit_cache.dir
+/Users/nicholashanson/Repos/cake/cakeMachine/build/CMakeFiles/rebuild_cache.dir
