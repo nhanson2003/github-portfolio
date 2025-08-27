@@ -24,6 +24,7 @@ int main() {
     text.setPosition(window.getSize().x / 2 - text.getGlobalBounds().width / 2, window.getSize().y / 3 - text.getGlobalBounds().height / 2);
 
     Clock timeoutClock;
+    bool loggedIn = false;
 
     while (window.isOpen()) 
     {
@@ -46,7 +47,7 @@ int main() {
         { 
             //Save order progress if needed
             //signs out employee and sets loggedIn = false
-            
+
             window.draw(text); // times out
         } 
         else    // ======= Main GUI =======
