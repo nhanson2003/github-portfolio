@@ -95,6 +95,9 @@ cakeMachine_EXTERNAL_OBJECTS =
 
 cakeMachine: CMakeFiles/cakeMachine.dir/src/main.cpp.o
 cakeMachine: CMakeFiles/cakeMachine.dir/build.make
+cakeMachine: /opt/homebrew/lib/libsfml-graphics.2.6.2.dylib
+cakeMachine: /opt/homebrew/lib/libsfml-window.2.6.2.dylib
+cakeMachine: /opt/homebrew/lib/libsfml-system.2.6.2.dylib
 cakeMachine: CMakeFiles/cakeMachine.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/Users/nicholashanson/Repos/cake/cakeMachine/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable cakeMachine"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/cakeMachine.dir/link.txt --verbose=$(VERBOSE)

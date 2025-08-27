@@ -5,4 +5,7 @@ project(cakeMachine)
 
 set(CMAKE_CXX_STANDARD 11)
 
+find_package(SFML 2.6 COMPONENTS graphics window system REQUIRED)
+
 add_executable(cakeMachine src/main.cpp)
+target_link_libraries(cakeMachine sfml-graphics sfml-window sfml-system)

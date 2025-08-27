@@ -4,9 +4,9 @@
 # compile CXX with /usr/bin/clang++
 CXX_DEFINES = 
 
-CXX_INCLUDES = 
+CXX_INCLUDES = -isystem /opt/homebrew/include
 
-CXX_FLAGSarm64 = -std=gnu++11 -arch arm64
+CXX_FLAGSarm64 = -g -std=gnu++11 -arch arm64
 
-CXX_FLAGS = -std=gnu++11 -arch arm64
+CXX_FLAGS = -g -std=gnu++11 -arch arm64
 
