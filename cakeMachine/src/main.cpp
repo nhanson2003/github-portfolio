@@ -7,14 +7,16 @@
 using namespace std;
 using namespace sf;
 
-int main() {
+int main() 
+{
     RenderWindow window(VideoMode(800, 600), "Cake Machine");
 
     window.clear(Color::White);
     window.display();
 
     Font font;
-    if (!font.loadFromFile("arial.ttf")) {
+    if (!font.loadFromFile("arial.ttf")) 
+    {
         cerr << "Error loading font\n";
         return -1;
     }
@@ -25,46 +27,59 @@ int main() {
 
     Clock timeoutClock;
     bool loggedIn = false;
+    bool orderSearch = false;
 
     while (window.isOpen()) 
     {
 
-        Event event;
-        while (window.pollEvent(event)) 
-        {
-            if (event.type == Event::Closed)
+        Event event; // create an event object to handle events
+        window.pollEvent(event); // populates event if there is one (click or key press)
+        
+        if (event.type == Event::Closed)
                 window.close();
-            if (event.type == Event::KeyPressed || event.type == Event::MouseButtonPressed) 
-            {
+        if (event.type == Event::KeyPressed || event.type == Event::MouseButtonPressed) 
                 timeoutClock.restart(); // reset timer when there is activity
-            }
-        }
 
         window.clear(Color::White);
+
+
+        // ======= Main GUI =======
+        {
+            // ======= Employee Login =======
+            if(loggedIn == false) 
+            {
+                // Draw login interface
+                
+                //  store input (employee ID which is a number 3 digits long?)
+                // If login successful, set loggedIn = true
+            } 
+            else // ordering system
+            {
+                // search orders button somewhere on screen
+                //if clicks search order button
+                //orderSearch = true; // temp for testing
+                //break;
+
+                // Partial order can be stored and then edited
+            }
+
+            // ======= Order Search Interface =======
+            //if(orderSearch == true)
+            //{
+            //    // Draw search order interface
+            //}
+        }
 
         //======= Timeout Handler =======
         if (timeoutClock.getElapsedTime().asSeconds() > 10) // Time out is set to 10 seconds for testing
         { 
             //Save order progress if needed
             //signs out employee and sets loggedIn = false
+            
+            loggedIn = false;
 
-            window.draw(text); // times out
+            window.draw(text); // times out to cakeMachine idle screen
         } 
-        else    // ======= Main GUI =======
-        {
-            // ======= Employee Login =======
-            if(loggedIn == false) 
-            {
-                // Draw login interface
-                //  store input (employee ID which is a number 3 digits long?)
-                // If login successful, set loggedIn = true
-            } 
-            else // ordering system
-            {
-                // button to search past orders in corner?
-                // Partial order can be stored and then edited/completed later
-            }
-        }
 
         window.display();
     }
