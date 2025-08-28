@@ -144,36 +144,41 @@ int main()
             {
 
                 // ======= Employee Login =======
-                if(loggedIn == false && timeoutClock.getElapsedTime().asSeconds() < timeoutTime)
-                {
-                    // Draw login interface
+                if(!loggedIn && timeoutClock.getElapsedTime().asSeconds() < timeoutTime)
+                    {
+                        // Draw login interface
 
-                    for(auto& button : keypadButtons) 
-                        window.draw(button.second);
+                        for(auto& button : keypadButtons) 
+                            window.draw(button.second);
 
-                    for (auto& buttonText : keypadButtonTexts)
-                        window.draw(buttonText.second);
-                    
-                    //  store input (employee ID which is a number 3 digits long?)
-                    // If login successful, set loggedIn = true
-                } 
+                        for (auto& buttonText : keypadButtonTexts)
+                            window.draw(buttonText.second);
+                        
+                        //  store input (employee ID which is a number 3 digits long?)
+                        // If login successful, set loggedIn = true
+                    } 
 
                 // ====== ordering system =======
-                else 
-                {
-                    // search orders button somewhere on screen
-                    //if clicks search order button
-                    //orderSearch = true; // temp for testing
-                    //break;
+                else if(!orderSearch)
+                    {
+                    // "save order," "cancel order," and "search orders" buttons bottom of screen
+                    // Button handling will be done in mouse click event handler above
+                    // If "search orders" button clicked, set orderSearch = true
+                    // If "save order" button clicked, save order to database
+                    // If "cancel order" button clicked, clear current order input
 
                     // Partial order can be stored and then edited
+                    }
+                else if(orderSearch)
+                {
+                    // ======= Order Search Interface =======
+                    //if(orderSearch == true)
+                    //{
+                    //    // Draw search order interface
+                    //}
                 }
 
-                // ======= Order Search Interface =======
-                //if(orderSearch == true)
-                //{
-                //    // Draw search order interface
-                //}
+                
             }
 
         //======= Timeout Handler =======
