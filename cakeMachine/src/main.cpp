@@ -57,10 +57,45 @@ int main()
             searchOrdersText.setPosition(50 + (searchOrdersButton.getSize().x / 2) - (searchOrdersText.getGlobalBounds().width / 2), 
                                         window.getSize().y - 100 + (searchOrdersButton.getSize().y / 2) - (searchOrdersText.getGlobalBounds().height / 2) - 5);
         
-        //RectangleShape saveOrderButton();
-        //RectangleShape cancelCallOrderButton();
-        //RectangleShape cancelOrderButton();
-        //RectangleShape EditOrderButton();
+        RectangleShape saveOrderButton(Vector2f(200, 50));
+            saveOrderButton.setFillColor(Color::Transparent);
+            saveOrderButton.setOutlineColor(Color::Black);
+            saveOrderButton.setOutlineThickness(2.f);
+            saveOrderButton.setPosition(searchOrdersButton.getPosition().x + searchOrdersButton.getSize().x + 50, window.getSize().y - 100);
+        Text saveOrderText("Save Order", font, 20);
+            saveOrderText.setFillColor(Color::Black);
+            saveOrderText.setPosition(saveOrderButton.getPosition().x + (saveOrderButton.getSize().x / 2) - (saveOrderText.getGlobalBounds().width / 2), 
+                                    window.getSize().y - 100 + (saveOrderButton.getSize().y / 2) - (saveOrderText.getGlobalBounds().height / 2) - 5);
+        
+        RectangleShape cancelCallOrderButton(Vector2f(200, 50));
+            cancelCallOrderButton.setFillColor(Color::Transparent);
+            cancelCallOrderButton.setOutlineColor(Color::Black);
+            cancelCallOrderButton.setOutlineThickness(2.f);
+            cancelCallOrderButton.setPosition(saveOrderButton.getPosition().x + saveOrderButton.getSize().x + 50, window.getSize().y - 100);
+        Text cancelCallOrderText("Cancel Call Order", font, 20);
+            cancelCallOrderText.setFillColor(Color::Black);
+            cancelCallOrderText.setPosition(cancelCallOrderButton.getPosition().x + (cancelCallOrderButton.getSize().x / 2) - (cancelCallOrderText.getGlobalBounds().width / 2), 
+                                    window.getSize().y - 100 + (cancelCallOrderButton.getSize().y / 2) - (cancelCallOrderText.getGlobalBounds().height / 2) - 5);
+        
+        RectangleShape cancelOrderButton(Vector2f(200, 50));
+            cancelOrderButton.setFillColor(Color::Transparent);
+            cancelOrderButton.setOutlineColor(Color::Black);
+            cancelOrderButton.setOutlineThickness(2.f);
+            cancelOrderButton.setPosition(cancelCallOrderButton.getPosition().x + cancelCallOrderButton.getSize().x + 50, window.getSize().y - 100);
+        Text cancelOrderText("Cancel Order", font, 20);
+            cancelOrderText.setFillColor(Color::Black);
+            cancelOrderText.setPosition(cancelOrderButton.getPosition().x + (cancelOrderButton.getSize().x / 2) - (cancelOrderText.getGlobalBounds().width / 2), 
+                                    window.getSize().y - 100 + (cancelOrderButton.getSize().y / 2) - (cancelOrderText.getGlobalBounds().height / 2) - 5);
+        
+        RectangleShape editOrderButton(Vector2f(200, 50));
+            editOrderButton.setFillColor(Color::Transparent);
+            editOrderButton.setOutlineColor(Color::Black);
+            editOrderButton.setOutlineThickness(2.f);
+            editOrderButton.setPosition(cancelOrderButton.getPosition().x + cancelOrderButton.getSize().x + 50, window.getSize().y - 100);
+        Text editOrderText("Edit Order", font, 20);
+            editOrderText.setFillColor(Color::Black);
+            editOrderText.setPosition(editOrderButton.getPosition().x + (editOrderButton.getSize().x / 2) - (editOrderText.getGlobalBounds().width / 2), 
+                                    window.getSize().y - 100 + (editOrderButton.getSize().y / 2) - (editOrderText.getGlobalBounds().height / 2) - 5);
 
 
     // ======= Keypad Buttons =======
@@ -153,8 +188,26 @@ int main()
                                         }
                                     }
                             }
-                        else if(loggedIn == true) //other button checks go here
+                        else if(loggedIn == true && !orderSearch) //buttons from main ordering screen
                             {
+
+                                // Check if save order button was clicked
+                                if (saveOrderButton.getGlobalBounds().contains(MousePos)) 
+                                    {
+                                        cout << "Save Order Button clicked\n";
+                                        // Handle save order button click
+                                    }
+                                else if (searchOrdersButton.getGlobalBounds().contains(MousePos)) 
+                                    {
+                                        cout << "Search Orders Button clicked\n";
+                                        orderSearch = true; // switch to order search interface
+                                    }  
+                                else if (cancelOrderButton.getGlobalBounds().contains(MousePos)) 
+                                    {
+                                        cout << "Cancel Order Button clicked\n";
+                                        // Handle cancel order button click
+                                    }  
+
                                 newEvent = false; // reset new event
                                 timeoutClock.restart(); // reset timer when there is activity
 
@@ -186,7 +239,7 @@ int main()
                         for (auto& buttonText : keypadButtonTexts)
                             window.draw(buttonText.second);
 
-                        Text loginPrompt("Enter Employee ID:", font, 24);
+                        Text loginPrompt("Enter Employee ID", font, 24);
                         loginPrompt.setFillColor(Color::Black);
                         loginPrompt.setPosition(window.getSize().x / 2 - loginPrompt.getGlobalBounds().width / 2, window.getSize().y / 3 - loginPrompt.getGlobalBounds().height / 2 - 50);
                         window.draw(loginPrompt); 
@@ -209,6 +262,13 @@ int main()
                 // ====== ordering system =======
                 else if(!orderSearch)
                     {
+                        window.draw(saveOrderButton);
+                        window.draw(saveOrderText);
+                        window.draw(searchOrdersButton);
+                        window.draw(searchOrdersText);
+                        window.draw(cancelCallOrderButton);
+                        window.draw(cancelCallOrderText);
+
                     // "save order," "cancel order," and "search orders" buttons bottom of screen
                     // Button handling will be done in mouse click event handler above
                     // If "search orders" button clicked, set orderSearch = true
@@ -219,6 +279,11 @@ int main()
                     }
                 else if(orderSearch)
                 {
+
+                    window.draw(cancelOrderButton);
+                    window.draw(cancelOrderText);
+                    window.draw(editOrderButton);
+                    window.draw(editOrderText);
                     // ======= Order Search Interface =======
                     //if(orderSearch == true)
                     //{
