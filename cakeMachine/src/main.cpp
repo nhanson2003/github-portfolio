@@ -37,11 +37,31 @@ int main()
     bool orderSearch = false;   // boolean flag tells GUI to show order search interface
     bool newEvent = false;      // true if there is a new event (click or key press)
     Vector2f MousePos;          // Holds position of last mouse click | Used to check button clicks
-    
+    string employeeID;        // stores employee ID input during login
+
+        Text enteredID("ID: " + employeeID, font, 24);
+        Text lengthTest("ID: 123", font, 24); // test text to get width of longest possible employee ID
+        enteredID.setFillColor(Color::Black);
+        enteredID.setPosition(window.getSize().x / 2 - lengthTest.getGlobalBounds().width / 2, window.getSize().y / 3 - enteredID.getGlobalBounds().height / 2);
+
     // ==================== Buttons ====================
 
     // ======= GUI Buttons =======
-        RectangleShape ordersButton(Vector2f(200, 50));
+        RectangleShape searchOrdersButton(Vector2f(200, 50));
+            searchOrdersButton.setFillColor(Color::Transparent);
+            searchOrdersButton.setOutlineColor(Color::Black);
+            searchOrdersButton.setOutlineThickness(2.f);
+            searchOrdersButton.setPosition(50, window.getSize().y - 100);
+        Text searchOrdersText("Search Orders", font, 20);
+            searchOrdersText.setFillColor(Color::Black);
+            searchOrdersText.setPosition(50 + (searchOrdersButton.getSize().x / 2) - (searchOrdersText.getGlobalBounds().width / 2), 
+                                        window.getSize().y - 100 + (searchOrdersButton.getSize().y / 2) - (searchOrdersText.getGlobalBounds().height / 2) - 5);
+        
+        //RectangleShape saveOrderButton();
+        //RectangleShape cancelCallOrderButton();
+        //RectangleShape cancelOrderButton();
+        //RectangleShape EditOrderButton();
+
 
     // ======= Keypad Buttons =======
         map<string, CircleShape> keypadButtons;
@@ -78,6 +98,7 @@ int main()
             keypadButtonTexts[to_string(i%10)] = buttonText;
         }  
     
+        // ==============================================================
 
     while (window.isOpen()) 
     {
@@ -89,8 +110,17 @@ int main()
                 window.close();     //exits while loop and exits program
 
         if (event.type == Event::KeyPressed) 
+            {
+                if(event.key.code == Keyboard::BackSpace && !employeeID.empty() && !loggedIn) // handle backspace during login
+                    {
+                        newEvent = false; // reset new event
+                        employeeID.pop_back(); // remove last character from employee ID input
+                        cout << "LOGIN KEYPAD: Backspace pressed\n";
+                    }
+
+                newEvent = false; // reset new event
                 timeoutClock.restart(); // reset timer when there is activity
-        
+            }   
 
         if(event.type == Event::MouseButtonPressed)
             {
@@ -116,7 +146,9 @@ int main()
                                         const CircleShape& button = buttonPressed.second;
                                         if (button.getGlobalBounds().contains(MousePos)) 
                                         {
-                                            cout << "LOGIN KEYPAD: Button " << buttonPressed.first << " clicked\n";
+                                            if(employeeID.length() < 3) // limit employee ID to 3 digits
+                                                employeeID += buttonPressed.first; // Append button value to employee ID
+                                            cout << "LOGIN KEYPAD: Button " << buttonPressed.first << " clicked === EmployeeId: " << employeeID << "\n";
                                             // Handle button click (e.g., append to employee ID input)
                                         }
                                     }
@@ -153,11 +185,27 @@ int main()
 
                         for (auto& buttonText : keypadButtonTexts)
                             window.draw(buttonText.second);
-                        
-                        //  store input (employee ID which is a number 3 digits long?)
-                        // If login successful, set loggedIn = true
-                    } 
 
+                        Text loginPrompt("Enter Employee ID:", font, 24);
+                        loginPrompt.setFillColor(Color::Black);
+                        loginPrompt.setPosition(window.getSize().x / 2 - loginPrompt.getGlobalBounds().width / 2, window.getSize().y / 3 - loginPrompt.getGlobalBounds().height / 2 - 50);
+                        window.draw(loginPrompt); 
+
+                    
+                        enteredID.setString("ID: " + employeeID);
+                        window.draw(enteredID); 
+
+                        if(employeeID.length() == 3 && employeeID == "123") // temp hardcoded employee ID for testing
+                        {
+                            loggedIn = true;
+                            cout << "Employee " << employeeID << " logged in successfully.\n\n";
+                        }
+                        else if(employeeID.length() == 3 && employeeID != "123")
+                        {
+                            cout << "===Invalid Employee ID. Cleared input.===\n\n";
+                            employeeID = ""; // clear employee ID input
+                        }
+                    }
                 // ====== ordering system =======
                 else if(!orderSearch)
                     {
@@ -167,7 +215,7 @@ int main()
                     // If "save order" button clicked, save order to database
                     // If "cancel order" button clicked, clear current order input
 
-                    // Partial order can be stored and then edited
+                    // Partial order can be stored and then edited later
                     }
                 else if(orderSearch)
                 {
@@ -185,12 +233,16 @@ int main()
             if (timeoutClock.getElapsedTime().asSeconds() > timeoutTime)
             { 
                 //Save order progress if needed
+
                 //signs out employee and sets loggedIn = false
-                
+                employeeID = ""; // clear employee ID input
                 loggedIn = false;
 
                 window.draw(idleText); // times out to cakeMachine idle screen
             } 
+
+            //save order method
+            //load order method
 
         // Display Window
             window.draw(escapeText); // always show escape text
