@@ -23,112 +23,168 @@ int main()
             return -1;
         }
 
+    Font font2;
+    if(!font2.loadFromFile("BigCaslon.ttf"))
+        {
+            cerr << "Error loading font2\n";
+            return -1;
+        }
+
+    // ========= Colors =========
+    // This was done as a test to see if there was any performance benefit.
+    Color green = Color::Green;
+    Color blue = Color::Blue;
+    Color black = Color::Black;
+
+    // ======== Constants =======
+    float width = window.getSize().x;
+    float height = window.getSize().y;
+
+
     Text idleText("Welcome to the Cake Machine!", font, 24);
-    idleText.setFillColor(Color::Black);
-    idleText.setPosition(window.getSize().x / 2 - idleText.getGlobalBounds().width / 2, window.getSize().y / 3 - idleText.getGlobalBounds().height / 2);
+    idleText.setFillColor(black);
+    idleText.setPosition(width / 2 - idleText.getGlobalBounds().width / 2, height / 3 - idleText.getGlobalBounds().height / 2);
     
     Text escapeText("Press ESC to exit", font, 16);
-    escapeText.setFillColor(Color::Black);
-    escapeText.setPosition(window.getSize().x - escapeText.getGlobalBounds().width - 20, window.getSize().y - escapeText.getGlobalBounds().height - 10);
+    escapeText.setFillColor(black);
+    escapeText.setPosition(width - escapeText.getGlobalBounds().width - 20, height - escapeText.getGlobalBounds().height - 10);
+
+    Text logoText("CakeMachine", font2, 42);
+        logoText.setFillColor(black);
 
     Clock timeoutClock;
     int timeoutTime = 10;       // How long (in seconds) before idle timeout; 10 seconds for testing
-    bool loggedIn = false;      // true if employee is logged in
-    bool orderSearch = false;   // boolean flag tells GUI to show order search interface
-    bool newEvent = false;      // true if there is a new event (click or key press)
-    Vector2f MousePos;          // Holds position of last mouse click | Used to check button clicks
-    string employeeID;        // stores employee ID input during login
 
-        Text enteredID("ID: " + employeeID, font, 24);
-        Text lengthTest("ID: 123", font, 24); // test text to get width of longest possible employee ID
-        enteredID.setFillColor(Color::Black);
-        enteredID.setPosition(window.getSize().x / 2 - lengthTest.getGlobalBounds().width / 2, window.getSize().y / 3 - enteredID.getGlobalBounds().height / 2);
+    //============= Boolean Flags ================
+
+        bool loggedIn = false;      // true if employee is logged in
+        bool orderSearch = false;   // boolean flag tells GUI to show order search interface
+        bool newEvent = false;      // true if there is a new event (click or key press)
+        bool savedOrder = false;    // true if Order is loaded from past orders. Used for cancel button logic
+        bool orderFound = false;
+
+    Vector2f MousePos;          // Holds position of last mouse click | Used to check button clicks
+    string employeeID = "";     // stores employee ID input during login
+    string search = "";         // stores the search, whenever search button is pressed, this is used to query the database/csv
+    
+    Text enteredID("ID: " + employeeID, font, 24);
+    Text lengthTest("ID: 123", font, 24); // test text to get width of longest possible employee ID
+    enteredID.setFillColor(black);
+    enteredID.setPosition(width / 2 - lengthTest.getGlobalBounds().width / 2, height / 3 - enteredID.getGlobalBounds().height / 2);
+
+    RectangleShape optionsBar(Vector2f(width, height/12));
+            Color barColor = black;
+            barColor.a = 35;
+            optionsBar.setFillColor(barColor);
+            optionsBar.setPosition(0, height - optionsBar.getGlobalBounds().height);
+    
+    RectangleShape topLine(Vector2f(width, 1));
+            topLine.setFillColor(black);
 
     // ==================== Buttons ====================
+    
+    Vector2f buttonSize(width/5, optionsBar.getGlobalBounds().height/1.45);
+    float genericGuiText = height - optionsBar.getSize().y + buttonSize.y/4;
 
     // ======= GUI Buttons =======
-        RectangleShape searchOrdersButton(Vector2f(200, 50));
+        RectangleShape searchOrdersButton(Vector2f(width / 5, logoText.getGlobalBounds().height * 1.35));
             searchOrdersButton.setFillColor(Color::Transparent);
-            searchOrdersButton.setOutlineColor(Color::Black);
-            searchOrdersButton.setOutlineThickness(2.f);
-            searchOrdersButton.setPosition(50, window.getSize().y - 100);
+            searchOrdersButton.setOutlineColor(black);
+            searchOrdersButton.setOutlineThickness(1.f);
+            searchOrdersButton.setPosition(width - (searchOrdersButton.getGlobalBounds().width + 50), height/60);
         Text searchOrdersText("Search Orders", font, 20);
-            searchOrdersText.setFillColor(Color::Black);
-            searchOrdersText.setPosition(50 + (searchOrdersButton.getSize().x / 2) - (searchOrdersText.getGlobalBounds().width / 2), 
-                                        window.getSize().y - 100 + (searchOrdersButton.getSize().y / 2) - (searchOrdersText.getGlobalBounds().height / 2) - 5);
+            searchOrdersText.setFillColor(black);
+            searchOrdersText.setPosition(width - (searchOrdersButton.getGlobalBounds().width + 50) + (searchOrdersButton.getSize().x / 2) - (searchOrdersText.getGlobalBounds().width / 2), 
+                                        height/60 + (searchOrdersButton.getSize().y / 2) - (searchOrdersText.getGlobalBounds().height / 2) - 5);
         
-        RectangleShape saveOrderButton(Vector2f(200, 50));
-            saveOrderButton.setFillColor(Color::Transparent);
-            saveOrderButton.setOutlineColor(Color::Black);
-            saveOrderButton.setOutlineThickness(2.f);
-            saveOrderButton.setPosition(searchOrdersButton.getPosition().x + searchOrdersButton.getSize().x + 50, window.getSize().y - 100);
-        Text saveOrderText("Save Order", font, 20);
-            saveOrderText.setFillColor(Color::Black);
-            saveOrderText.setPosition(saveOrderButton.getPosition().x + (saveOrderButton.getSize().x / 2) - (saveOrderText.getGlobalBounds().width / 2), 
-                                    window.getSize().y - 100 + (saveOrderButton.getSize().y / 2) - (saveOrderText.getGlobalBounds().height / 2) - 5);
-        
-        RectangleShape cancelCallOrderButton(Vector2f(200, 50));
-            cancelCallOrderButton.setFillColor(Color::Transparent);
-            cancelCallOrderButton.setOutlineColor(Color::Black);
-            cancelCallOrderButton.setOutlineThickness(2.f);
-            cancelCallOrderButton.setPosition(saveOrderButton.getPosition().x + saveOrderButton.getSize().x + 50, window.getSize().y - 100);
-        Text cancelCallOrderText("Cancel Call Order", font, 20);
-            cancelCallOrderText.setFillColor(Color::Black);
-            cancelCallOrderText.setPosition(cancelCallOrderButton.getPosition().x + (cancelCallOrderButton.getSize().x / 2) - (cancelCallOrderText.getGlobalBounds().width / 2), 
-                                    window.getSize().y - 100 + (cancelCallOrderButton.getSize().y / 2) - (cancelCallOrderText.getGlobalBounds().height / 2) - 5);
-        
-        RectangleShape cancelOrderButton(Vector2f(200, 50));
+        logoText.setPosition(width / 40, searchOrdersButton.getPosition().y - 5);
+        topLine.setPosition(0, searchOrdersButton.getPosition().y + logoText.getGlobalBounds().height + logoText.getGlobalBounds().height / 2);
+
+        RectangleShape cancelOrderButton(buttonSize);
             cancelOrderButton.setFillColor(Color::Transparent);
-            cancelOrderButton.setOutlineColor(Color::Black);
+            cancelOrderButton.setOutlineColor(black);
             cancelOrderButton.setOutlineThickness(2.f);
-            cancelOrderButton.setPosition(cancelCallOrderButton.getPosition().x + cancelCallOrderButton.getSize().x + 50, window.getSize().y - 100);
+            cancelOrderButton.setPosition(50, genericGuiText);
         Text cancelOrderText("Cancel Order", font, 20);
-            cancelOrderText.setFillColor(Color::Black);
+            cancelOrderText.setFillColor(black);
             cancelOrderText.setPosition(cancelOrderButton.getPosition().x + (cancelOrderButton.getSize().x / 2) - (cancelOrderText.getGlobalBounds().width / 2), 
-                                    window.getSize().y - 100 + (cancelOrderButton.getSize().y / 2) - (cancelOrderText.getGlobalBounds().height / 2) - 5);
+                                    genericGuiText + (cancelOrderButton.getSize().y / 2) - (cancelOrderText.getGlobalBounds().height / 2) - 5);
         
-        RectangleShape editOrderButton(Vector2f(200, 50));
+        RectangleShape editOrderButton(buttonSize);
             editOrderButton.setFillColor(Color::Transparent);
-            editOrderButton.setOutlineColor(Color::Black);
+            editOrderButton.setOutlineColor(black);
             editOrderButton.setOutlineThickness(2.f);
-            editOrderButton.setPosition(cancelOrderButton.getPosition().x + cancelOrderButton.getSize().x + 50, window.getSize().y - 100);
+            editOrderButton.setPosition(cancelOrderButton.getPosition().x + cancelOrderButton.getSize().x + 50, genericGuiText);
         Text editOrderText("Edit Order", font, 20);
-            editOrderText.setFillColor(Color::Black);
+            editOrderText.setFillColor(black);
             editOrderText.setPosition(editOrderButton.getPosition().x + (editOrderButton.getSize().x / 2) - (editOrderText.getGlobalBounds().width / 2), 
-                                    window.getSize().y - 100 + (editOrderButton.getSize().y / 2) - (editOrderText.getGlobalBounds().height / 2) - 5);
+                                    genericGuiText + (editOrderButton.getSize().y / 2) - (editOrderText.getGlobalBounds().height / 2) - 5);
 
+        RectangleShape saveOrderButton(buttonSize);
+                    saveOrderButton.setFillColor(Color::Transparent);
+                    saveOrderButton.setOutlineColor(black);
+                    saveOrderButton.setOutlineThickness(2.f);
+                    saveOrderButton.setPosition(editOrderButton.getPosition().x + editOrderButton.getSize().x + 50, genericGuiText);
+                Text saveOrderText("Save Order", font, 20);
+                    saveOrderText.setFillColor(black);
+                    saveOrderText.setPosition(saveOrderButton.getPosition().x + (saveOrderButton.getSize().x / 2) - (saveOrderText.getGlobalBounds().width / 2), 
+                                            genericGuiText + (saveOrderButton.getSize().y / 2) - (saveOrderText.getGlobalBounds().height / 2) - 5);
 
-    // ======= Keypad Buttons =======
+        // ======= Search Bar ========
+
+        RectangleShape orderSearchBar(Vector2f(width / 1.5, height / 20));
+                    orderSearchBar.setPosition((window.getSize().x - orderSearchBar.getGlobalBounds().width - width / 5) / 2 + 50, height / 12);
+                    orderSearchBar.setFillColor(Color::Transparent);
+                    orderSearchBar.setOutlineColor(black);
+                    orderSearchBar.setOutlineThickness(2.f);
+       
+        RectangleShape searchButton(Vector2f(window.getSize().x - orderSearchBar.getGlobalBounds().width - window.getPosition().x - 300, height / 20)); 
+                    searchButton.setPosition(orderSearchBar.getPosition().x + orderSearchBar.getGlobalBounds().width + 20, height / 12);
+                    searchButton.setFillColor(Color::Transparent);
+                    searchButton.setOutlineColor(black);
+                    searchButton.setOutlineThickness(2.f);
+
+        Text orderSearchText("Search", font, 24);
+                orderSearchText.setFillColor(black);
+                orderSearchText.setPosition(searchButton.getPosition().x + (searchButton.getSize().x / 2) - (orderSearchText.getGlobalBounds().width / 2), 
+                                            searchButton.getPosition().y + (searchButton.getSize().y / 2) - (orderSearchText.getGlobalBounds().height / 2) - 5);
+
+        Text enteredSearch("" + search, font, 24);
+                enteredSearch.setFillColor(black);
+                enteredSearch.setPosition(orderSearchBar.getPosition().x + 10, orderSearchBar.getPosition().y + (orderSearchBar.getGlobalBounds().height / 2.8 - enteredSearch.getGlobalBounds().height / 2));
+                    
+    
+        // ======= Keypad Buttons =======
         map<string, CircleShape> keypadButtons;
         map<string, Text> keypadButtonTexts;
-        float buttonRadius = window.getSize().x / 40.f; // button radius scales with window size
+        float buttonRadius = width / 40.f; // button radius scales with window size
         float offset = buttonRadius / 3.f; // space between buttons
         for (int i = 1; i <= 10; ++i)  // create keypad buttons 1-9 and 0
         {
             CircleShape button(buttonRadius);
             button.setFillColor(Color::Transparent);
-            button.setOutlineColor(Color::Black);
+            button.setOutlineColor(black);
             button.setOutlineThickness(2.f);
 
-            button.setPosition(((window.getSize().x / 2) - (buttonRadius*3 + offset)) + ((i-1) % 3) * (buttonRadius * 2 + offset),
-                            ((window.getSize().y / 2.5) + (buttonRadius + offset)) + ((i-1) / 3) * (buttonRadius * 2 + offset));
+            button.setPosition(((width / 2) - (buttonRadius*3 + offset)) + ((i-1) % 3) * (buttonRadius * 2 + offset),
+                            ((height / 2.5) + (buttonRadius + offset)) + ((i-1) / 3) * (buttonRadius * 2 + offset));
             
             if(i == 10) // position 0 button
-                button.setPosition(((window.getSize().x / 2) - (buttonRadius*3 + offset)) + (1) * (buttonRadius * 2 + offset), 
-                                ((window.getSize().y / 2.5) + (buttonRadius + offset)) + (3) * (buttonRadius * 2 + offset));
+                button.setPosition(((width / 2) - (buttonRadius*3 + offset)) + (1) * (buttonRadius * 2 + offset), 
+                                ((height / 2.5) + (buttonRadius + offset)) + (3) * (buttonRadius * 2 + offset));
             
             keypadButtons[to_string(i%10)] = button;
 
 
             Text buttonText(to_string(i%10), font, 24);
-            buttonText.setFillColor(Color::Black);
+            buttonText.setFillColor(black);
 
-            buttonText.setPosition((window.getSize().x / 2) - (buttonRadius*3 + offset) + ((i-1) % 3) * (buttonRadius * 2 + offset) + buttonRadius - buttonText.getGlobalBounds().width / 2,
-                                ((window.getSize().y / 2.5) + (buttonRadius + offset - 4)) + ((i-1) / 3) * (buttonRadius * 2 + offset) + buttonRadius - buttonText.getGlobalBounds().height / 2);
+            buttonText.setPosition((width / 2) - (buttonRadius*3 + offset) + ((i-1) % 3) * (buttonRadius * 2 + offset) + buttonRadius - buttonText.getGlobalBounds().width / 2,
+                                ((height / 2.5) + (buttonRadius + offset - 4)) + ((i-1) / 3) * (buttonRadius * 2 + offset) + buttonRadius - buttonText.getGlobalBounds().height / 2);
 
             if(i == 10) // position 0 buttons text
-                buttonText.setPosition((window.getSize().x / 2) - (buttonRadius*3 + offset) + (1) * (buttonRadius * 2 + offset) + buttonRadius - buttonText.getGlobalBounds().width / 2,
-                                    ((window.getSize().y / 2.5) + (buttonRadius + offset - 4)) + (3) * (buttonRadius * 2 + offset) + buttonRadius - buttonText.getGlobalBounds().height / 2);
+                buttonText.setPosition((width / 2) - (buttonRadius*3 + offset) + (1) * (buttonRadius * 2 + offset) + buttonRadius - buttonText.getGlobalBounds().width / 2,
+                                    ((height / 2.5) + (buttonRadius + offset - 4)) + (3) * (buttonRadius * 2 + offset) + buttonRadius - buttonText.getGlobalBounds().height / 2);
             
             keypadButtonTexts[to_string(i%10)] = buttonText;
         }  
@@ -148,10 +204,76 @@ int main()
             {
                 if(event.key.code == Keyboard::BackSpace && !employeeID.empty() && !loggedIn) // handle backspace during login
                     {
-                        newEvent = false; // reset new event
                         employeeID.pop_back(); // remove last character from employee ID input
                         cout << "LOGIN KEYPAD: Backspace pressed\n";
                     }
+
+                if(orderSearch)
+                {
+                    if(event.key.code == Keyboard::Backspace && !search.empty())
+                        search.pop_back();
+                    else if(event.key.code == Keyboard::Enter && !search.empty())
+                    {
+                        orderFound = true; // only for testing
+                        // search handler
+                    }
+                    else
+                    {
+                        if(event.key.code == Keyboard::A)
+                           /*Keyboard::isKeyPressed(Keyboard::Shift) ? search += "A" :*/ search += "a";
+                        else if(event.key.code == Keyboard::B)
+                            search += "b";
+                        else if(event.key.code == Keyboard::C)
+                            search += "c";
+                        else if(event.key.code == Keyboard::D)
+                            search += "d";
+                        else if(event.key.code == Keyboard::E)
+                            search += "e";    
+                        else if(event.key.code == Keyboard::F)
+                            search += "f";
+                        else if(event.key.code == Keyboard::G)
+                            search += "g";
+                        else if(event.key.code == Keyboard::H)
+                            search += "h";
+                        else if(event.key.code == Keyboard::I)
+                            search += "i";
+                        else if(event.key.code == Keyboard::J)
+                            search += "j";
+                        else if(event.key.code == Keyboard::K)
+                            search += "k";
+                        else if(event.key.code == Keyboard::L)
+                            search += "l";
+                        else if(event.key.code == Keyboard::M)
+                            search += "m";
+                        else if(event.key.code == Keyboard::N)
+                            search += "n";
+                        else if(event.key.code == Keyboard::O)
+                            search += "o";
+                        else if(event.key.code == Keyboard::P)
+                            search += "p";
+                        else if(event.key.code == Keyboard::Q)
+                            search += "q";
+                        else if(event.key.code == Keyboard::R)
+                            search += "r";
+                        else if(event.key.code == Keyboard::S)
+                            search += "s";
+                        else if(event.key.code == Keyboard::T)
+                            search += "t";
+                        else if(event.key.code == Keyboard::U)
+                            search += "u";
+                        else if(event.key.code == Keyboard::V)
+                            search += "v";
+                        else if(event.key.code == Keyboard::W)
+                            search += "w";
+                        else if(event.key.code == Keyboard::X)
+                            search += "x";
+                        else if(event.key.code == Keyboard::Y)
+                            search += "y";
+                        else if(event.key.code == Keyboard::Z)
+                            search += "z";
+                    }
+                        
+                }
 
                 newEvent = false; // reset new event
                 timeoutClock.restart(); // reset timer when there is activity
@@ -162,63 +284,83 @@ int main()
 
                 MousePos = Vector2f(static_cast<float>(Mouse::getPosition(window).x), static_cast<float>(Mouse::getPosition(window).y)); // get mouse position relative to window
 
-                if(event.mouseButton.button == Mouse::Left && newEvent == true)
-                    {
-                        if(timeoutClock.getElapsedTime().asSeconds() > timeoutTime) // if timed out,  ignore clicks until screen resets
-                            {
-                                newEvent = false; // reset new event
-                                timeoutClock.restart(); // reset timer when there is activity
-                                continue; // ignore clicks until screen resets
-                            }
-                        else if(!loggedIn) // keypad button checks
-                            {
-                                newEvent = false; // reset new event
-                                timeoutClock.restart(); // reset timer when there is activity
+                
+                    if(event.mouseButton.button == Mouse::Left && newEvent == true)
+                        {
+                            if(timeoutClock.getElapsedTime().asSeconds() > timeoutTime) // if timed out,  ignore clicks until screen resets
+                                {
+                                    newEvent = false; // reset new event
+                                    timeoutClock.restart(); // resests due to activity
+                                    continue; // continue; ignores the click until screen resets
+                                }
+                            else if(!loggedIn) // keypad button checks
+                                {
+                                    newEvent = false; // reset new event
+                                    timeoutClock.restart(); // reset timer when there is activity
 
-                                    // Check if any keypad button was clicked
-                                    for (const auto& buttonPressed : keypadButtons) 
-                                    {
-                                        const CircleShape& button = buttonPressed.second;
-                                        if (button.getGlobalBounds().contains(MousePos)) 
+                                        // Check if any keypad button was clicked
+                                        for (const auto& buttonPressed : keypadButtons) 
                                         {
-                                            if(employeeID.length() < 3) // limit employee ID to 3 digits
-                                                employeeID += buttonPressed.first; // Append button value to employee ID
-                                            cout << "LOGIN KEYPAD: Button " << buttonPressed.first << " clicked === EmployeeId: " << employeeID << "\n";
-                                            // Handle button click (e.g., append to employee ID input)
+                                            const CircleShape& button = buttonPressed.second;
+                                            if (button.getGlobalBounds().contains(MousePos)) 
+                                            {
+                                                if(employeeID.length() < 3) // limit employee ID to 3 digits
+                                                    employeeID += buttonPressed.first; // Append button value to employee ID
+                                                cout << "LOGIN KEYPAD: Button " << buttonPressed.first << " clicked === EmployeeId: " << employeeID << "\n";
+                                                // Handle button click (e.g., append to employee ID input)
+                                            }
                                         }
+                                }
+                            else if(loggedIn == true && !orderSearch) //buttons from main ordering screen
+                                {
+
+                                    // Check if save order button was clicked
+                                    if (saveOrderButton.getGlobalBounds().contains(MousePos)) 
+                                        {
+                                            cout << "Save Order Button clicked\n";
+                                            // Handle save order button click
+                                        }
+                                    else if (searchOrdersButton.getGlobalBounds().contains(MousePos)) 
+                                        {
+                                            cout << "Search Orders Button clicked\n";
+                                            orderSearch = true; // switch to order search interface
+                                        }  
+                                    else if (cancelOrderButton.getGlobalBounds().contains(MousePos)) 
+                                        {
+                                            cout << "Cancel Order Button clicked\n";
+                                            // Handle cancel order button click
+                                        }
+                                }
+                                else if(orderSearch)
+                                {
+                                    if(searchButton.getGlobalBounds().contains(MousePos) && !search.empty())
+                                        {
+                                            //search handler (or set flag and handle elsewhere)
+                                            cout << "Search Orders using: " << search << "\n";
+                                            orderFound = true; // testing purposes
+                                        }
+
+                                    if(orderFound)
+                                    {
+                                        if(editOrderButton.getGlobalBounds().contains(MousePos))
+                                            {
+                                                //loads order into ordering screen
+                                                cout << "Edit Order Button clicked\n";
+                                            }
+                                        else if(cancelOrderButton.getGlobalBounds().contains(MousePos)) 
+                                            {
+                                                // sets flag | ignored on baking list, not deleted. Can still be found.
+                                                cout << "Cancel Order Button clicked\n";
+                                                // Handle cancel order button click
+                                            }
                                     }
-                            }
-                        else if(loggedIn == true && !orderSearch) //buttons from main ordering screen
-                            {
+                                }
 
-                                // Check if save order button was clicked
-                                if (saveOrderButton.getGlobalBounds().contains(MousePos)) 
-                                    {
-                                        cout << "Save Order Button clicked\n";
-                                        // Handle save order button click
-                                    }
-                                else if (searchOrdersButton.getGlobalBounds().contains(MousePos)) 
-                                    {
-                                        cout << "Search Orders Button clicked\n";
-                                        orderSearch = true; // switch to order search interface
-                                    }  
-                                else if (cancelOrderButton.getGlobalBounds().contains(MousePos)) 
-                                    {
-                                        cout << "Cancel Order Button clicked\n";
-                                        // Handle cancel order button click
-                                    }  
 
-                                newEvent = false; // reset new event
-                                timeoutClock.restart(); // reset timer when there is activity
-
-                                // Check if orders button was clicked
-                                //if (ordersButton.getGlobalBounds().contains(MousePos)) 
-                                //{
-                                //    cout << "Orders Button clicked\n";
-                                //    orderSearch = true; // temp for testing
-                                //}
-                            }
-                    }
+                                    newEvent = false; // reset new event
+                                    timeoutClock.restart(); // reset timer when there is activity
+                                
+                        }
 
             }
 
@@ -239,9 +381,9 @@ int main()
                         for (auto& buttonText : keypadButtonTexts)
                             window.draw(buttonText.second);
 
-                        Text loginPrompt("Enter Employee ID", font, 24);
+                        Text loginPrompt("Enter Employee ID:", font, 24);
                         loginPrompt.setFillColor(Color::Black);
-                        loginPrompt.setPosition(window.getSize().x / 2 - loginPrompt.getGlobalBounds().width / 2, window.getSize().y / 3 - loginPrompt.getGlobalBounds().height / 2 - 50);
+                        loginPrompt.setPosition(width / 2 - loginPrompt.getGlobalBounds().width / 2, height / 3 - loginPrompt.getGlobalBounds().height / 2 - 50);
                         window.draw(loginPrompt); 
 
                     
@@ -260,14 +402,14 @@ int main()
                         }
                     }
                 // ====== ordering system =======
-                else if(!orderSearch)
+                else if(!orderSearch && loggedIn)
                     {
                         window.draw(saveOrderButton);
                         window.draw(saveOrderText);
                         window.draw(searchOrdersButton);
                         window.draw(searchOrdersText);
-                        window.draw(cancelCallOrderButton);
-                        window.draw(cancelCallOrderText);
+                        window.draw(cancelOrderButton);
+                        window.draw(cancelOrderText);
 
                     // "save order," "cancel order," and "search orders" buttons bottom of screen
                     // Button handling will be done in mouse click event handler above
@@ -277,13 +419,27 @@ int main()
 
                     // Partial order can be stored and then edited later
                     }
-                else if(orderSearch)
+                else if(orderSearch && loggedIn)
                 {
+                    window.draw(orderSearchBar);
+                    window.draw(searchButton);
+                    window.draw(orderSearchText);
+                    enteredSearch.setString(search);
+                    window.draw(enteredSearch);
 
-                    window.draw(cancelOrderButton);
-                    window.draw(cancelOrderText);
-                    window.draw(editOrderButton);
-                    window.draw(editOrderText);
+                    //handle search bar logic above;
+
+                    //default displays previously taken orders or upcoming orders?
+                    //display orders here based on search criteria
+                    
+                    if(orderFound)
+                        {
+                            window.draw(cancelOrderButton);
+                            window.draw(cancelOrderText);
+                            window.draw(editOrderButton);
+                            window.draw(editOrderText);
+                        }
+
                     // ======= Order Search Interface =======
                     //if(orderSearch == true)
                     //{
@@ -296,21 +452,35 @@ int main()
 
         //======= Timeout Handler =======
             if (timeoutClock.getElapsedTime().asSeconds() > timeoutTime)
-            { 
-                //Save order progress if needed
+                { 
+                    if(loggedIn)
+                    {
+                        cout << "\n ==================== TIMEOUT ====================\n\n Logging " << employeeID << " out." << endl;
 
-                //signs out employee and sets loggedIn = false
-                employeeID = ""; // clear employee ID input
-                loggedIn = false;
+                        //Save order progress if needed
 
-                window.draw(idleText); // times out to cakeMachine idle screen
-            } 
+                        //signs out employee and sets loggedIn = false
+                        employeeID = ""; // clear employee ID input
+                        orderSearch = false;
+                        loggedIn = false;
+                        orderFound = false;
+                    }
+
+                    window.draw(idleText); // times out to cakeMachine idle screen
+                } 
 
             //save order method
             //load order method
 
         // Display Window
+            if(loggedIn)
+            {
+                window.draw(logoText);
+                window.draw(topLine);
+                window.draw(optionsBar); // draws a semi-transparent bar behind (in front of) buttons
+            }
             window.draw(escapeText); // always show escape text
+            
             window.display();
         }
 
