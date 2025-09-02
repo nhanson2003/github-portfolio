@@ -11,14 +11,6 @@
       "environment": [],
       "externalConsole": false,
       "MIMode": "lldb"
-    },
-    {
-      "name": "C/C++ Runner: Debug Session",
-      "type": "lldb",
-      "request": "launch",
-      "args": [],
-      "cwd": "/Users/nicholashanson/Repos/cake/cakeMachine/src",
-      "program": "/Users/nicholashanson/Repos/cake/cakeMachine/src/build/Debug/outDebug"
     }
   ]
 }
