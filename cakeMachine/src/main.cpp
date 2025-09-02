@@ -6,25 +6,34 @@
 #include <string>
 #include <vector>
 
+#include <unistd.h>
+
 using namespace std;
 using namespace sf;
 
 int main() 
 {
+
+    char cwd[1024];
+    if (getcwd(cwd, sizeof(cwd)) != NULL)
+        cout << "Current working directory: " << cwd << endl; // debugging cwd
+
+
+
     RenderWindow window(VideoMode::getDesktopMode(), "Cake Machine", Style::Fullscreen);
 
     window.clear(Color::White);
     window.display();
 
     Font font;
-    if (!font.loadFromFile("arial.ttf")) 
+    if (!font.loadFromFile("assets/arial.ttf")) 
         {
             cerr << "Error loading font\n";
             return -1;
         }
 
     Font font2;
-    if(!font2.loadFromFile("BigCaslon.ttf"))
+    if(!font2.loadFromFile("assets/BigCaslon.ttf"))
         {
             cerr << "Error loading font2\n";
             return -1;
@@ -473,12 +482,13 @@ int main()
             //load order method
 
         // Display Window
-            if(loggedIn)
+            if(loggedIn) // always displayed when logged in
             {
                 window.draw(logoText);
                 window.draw(topLine);
                 window.draw(optionsBar); // draws a semi-transparent bar behind (in front of) buttons
             }
+
             window.draw(escapeText); // always show escape text
             
             window.display();
