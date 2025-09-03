@@ -1,2 +1,2 @@
 # cake
-A WIP Ordering Software to be used at a cake shop.
+A WIP Order Management Software to be used at a cake shop.

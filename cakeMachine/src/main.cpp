@@ -11,6 +11,91 @@
 using namespace std;
 using namespace sf;
 
+int searchMethod(string search)
+{
+    //search handler
+    cout << "Search Orders using: " << search << "\n";
+
+    return 0;
+}
+
+int loadOrder(string orderID)
+{
+    //load order handler
+    cout << "Loading Order ID: " << orderID << "\n";
+
+    // opens an instance or main ordering screen with order loaded into be edited over the search screen
+    // changes searchOrder button to back to the search screen
+
+    // automatically saves changes to the order when exiting back to search screen or main screen
+
+    return 0;
+}
+
+int orderingScreen()
+{
+   //opens ordering screen
+   return 0;
+}
+
+string keyboardEvent(Event event)
+{
+    if(event.key.code == Keyboard::A)
+        return event.key.shift ?  "A" : "a";
+    else if(event.key.code == Keyboard::B)
+        return event.key.shift ? "B" : "b";
+    else if(event.key.code == Keyboard::C)
+        return event.key.shift ? "C" : "c";
+    else if(event.key.code == Keyboard::D)
+        return event.key.shift ? "D" : "d";
+    else if(event.key.code == Keyboard::E)
+        return event.key.shift ? "E" : "e";
+    else if(event.key.code == Keyboard::F)
+        return event.key.shift ? "F" : "f";
+    else if(event.key.code == Keyboard::G)
+        return event.key.shift ? "G" : "g";
+    else if(event.key.code == Keyboard::H)
+        return event.key.shift ? "H" : "h";
+    else if(event.key.code == Keyboard::I)
+        return event.key.shift ? "I" : "i";
+    else if(event.key.code == Keyboard::J)
+        return event.key.shift ? "J" : "j";
+    else if(event.key.code == Keyboard::K)
+        return event.key.shift ? "K" : "k";
+    else if(event.key.code == Keyboard::L)
+        return event.key.shift ? "L" : "l";
+    else if(event.key.code == Keyboard::M)
+        return event.key.shift ? "M" : "m";
+    else if(event.key.code == Keyboard::N)
+        return event.key.shift ? "N" : "n";
+    else if(event.key.code == Keyboard::O)
+        return event.key.shift ? "O" : "o";
+    else if(event.key.code == Keyboard::P)
+        return event.key.shift ? "P" : "p";
+    else if(event.key.code == Keyboard::Q)
+        return event.key.shift ? "Q" : "q";
+    else if(event.key.code == Keyboard::R)
+        return event.key.shift ? "R" : "r";
+    else if(event.key.code == Keyboard::S)
+        return event.key.shift ? "S" : "s";
+    else if(event.key.code == Keyboard::T)
+        return event.key.shift ? "T" : "t";
+    else if(event.key.code == Keyboard::U)
+        return event.key.shift ? "U" : "u";
+    else if(event.key.code == Keyboard::V)
+        return event.key.shift ? "V" : "v";
+    else if(event.key.code == Keyboard::W)
+        return event.key.shift ? "W" : "w";
+    else if(event.key.code == Keyboard::X)
+        return event.key.shift ? "X" : "x";
+    else if(event.key.code == Keyboard::Y)
+        return event.key.shift ? "Y" : "y";
+    else if(event.key.code == Keyboard::Z)
+        return event.key.shift ? "Z" : "z";
+    else return ""; // Return empty string for non-handled keys
+}
+
+
 int main() 
 {
 
@@ -22,9 +107,11 @@ int main()
 
     RenderWindow window(VideoMode::getDesktopMode(), "Cake Machine", Style::Fullscreen);
 
+    
     window.clear(Color::White);
     window.display();
 
+    // ======== Fonts ========
     Font font;
     if (!font.loadFromFile("assets/arial.ttf")) 
         {
@@ -113,7 +200,7 @@ int main()
             cancelOrderButton.setFillColor(Color::Transparent);
             cancelOrderButton.setOutlineColor(black);
             cancelOrderButton.setOutlineThickness(2.f);
-            cancelOrderButton.setPosition(50, genericGuiText);
+            cancelOrderButton.setPosition(window.getSize().x / 50, genericGuiText);
         Text cancelOrderText("Cancel Order", font, 20);
             cancelOrderText.setFillColor(black);
             cancelOrderText.setPosition(cancelOrderButton.getPosition().x + (cancelOrderButton.getSize().x / 2) - (cancelOrderText.getGlobalBounds().width / 2), 
@@ -166,6 +253,7 @@ int main()
         // ======= Keypad Buttons =======
         map<string, CircleShape> keypadButtons;
         map<string, Text> keypadButtonTexts;
+
         float buttonRadius = width / 40.f; // button radius scales with window size
         float offset = buttonRadius / 3.f; // space between buttons
         for (int i = 1; i <= 10; ++i)  // create keypad buttons 1-9 and 0
@@ -202,6 +290,7 @@ int main()
 
     while (window.isOpen()) 
     {
+        window.clear(Color::White);
 
         Event event; // create an event object to handle events
         newEvent = window.pollEvent(event); // populates event if there is one (click or key press)
@@ -223,63 +312,13 @@ int main()
                         search.pop_back();
                     else if(event.key.code == Keyboard::Enter && !search.empty())
                     {
+                        searchMethod(search);
                         orderFound = true; // only for testing
                         // search handler
                     }
                     else
                     {
-                        if(event.key.code == Keyboard::A)
-                           /*Keyboard::isKeyPressed(Keyboard::Shift) ? search += "A" :*/ search += "a";
-                        else if(event.key.code == Keyboard::B)
-                            search += "b";
-                        else if(event.key.code == Keyboard::C)
-                            search += "c";
-                        else if(event.key.code == Keyboard::D)
-                            search += "d";
-                        else if(event.key.code == Keyboard::E)
-                            search += "e";    
-                        else if(event.key.code == Keyboard::F)
-                            search += "f";
-                        else if(event.key.code == Keyboard::G)
-                            search += "g";
-                        else if(event.key.code == Keyboard::H)
-                            search += "h";
-                        else if(event.key.code == Keyboard::I)
-                            search += "i";
-                        else if(event.key.code == Keyboard::J)
-                            search += "j";
-                        else if(event.key.code == Keyboard::K)
-                            search += "k";
-                        else if(event.key.code == Keyboard::L)
-                            search += "l";
-                        else if(event.key.code == Keyboard::M)
-                            search += "m";
-                        else if(event.key.code == Keyboard::N)
-                            search += "n";
-                        else if(event.key.code == Keyboard::O)
-                            search += "o";
-                        else if(event.key.code == Keyboard::P)
-                            search += "p";
-                        else if(event.key.code == Keyboard::Q)
-                            search += "q";
-                        else if(event.key.code == Keyboard::R)
-                            search += "r";
-                        else if(event.key.code == Keyboard::S)
-                            search += "s";
-                        else if(event.key.code == Keyboard::T)
-                            search += "t";
-                        else if(event.key.code == Keyboard::U)
-                            search += "u";
-                        else if(event.key.code == Keyboard::V)
-                            search += "v";
-                        else if(event.key.code == Keyboard::W)
-                            search += "w";
-                        else if(event.key.code == Keyboard::X)
-                            search += "x";
-                        else if(event.key.code == Keyboard::Y)
-                            search += "y";
-                        else if(event.key.code == Keyboard::Z)
-                            search += "z";
+                        search += keyboardEvent(event);
                     }
                         
                 }
@@ -345,7 +384,7 @@ int main()
                                     if(searchButton.getGlobalBounds().contains(MousePos) && !search.empty())
                                         {
                                             //search handler (or set flag and handle elsewhere)
-                                            cout << "Search Orders using: " << search << "\n";
+                                            searchMethod(search);
                                             orderFound = true; // testing purposes
                                         }
 
@@ -373,7 +412,6 @@ int main()
 
             }
 
-            window.clear(Color::White);
 
 
         // ==================================== Main GUI ====================================
@@ -497,3 +535,4 @@ int main()
     cout << "\n\n========================\nExit Code: 0\nSuccessful Execution\n" << endl;
     return 0;
 }
+
