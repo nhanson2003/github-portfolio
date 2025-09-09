@@ -7,6 +7,7 @@
 #include <vector>
 
 #include <unistd.h>
+#include "tabBar.hpp"
 
 using namespace std;
 using namespace sf;
@@ -30,12 +31,6 @@ int loadOrder(string orderID)
     // automatically saves changes to the order when exiting back to search screen or main screen
 
     return 0;
-}
-
-int orderingScreen()
-{
-   //opens ordering screen
-   return 0;
 }
 
 string keyboardEvent(Event event, bool loggedIn)
@@ -204,6 +199,8 @@ int main()
     RectangleShape topLine(Vector2f(width, 1));
             topLine.setFillColor(black);
 
+        
+
     // ==================== Buttons ====================
     
     Vector2f buttonSize(width/5, optionsBar.getGlobalBounds().height/1.45);
@@ -314,6 +311,9 @@ int main()
         }  
     
         // ==============================================================
+
+    float tabBarY = topLine.getPosition().y + topLine.getSize().y; // place below topLine
+    TabBar tabBar(tabBarY, 40, width, font); // y=tabBarY, height=40
 
     while (window.isOpen()) 
     {
@@ -472,6 +472,7 @@ int main()
                         if(employeeID.length() == 3 && employeeID == "123") // temp hardcoded employee ID for testing
                         {
                             loggedIn = true;
+                            tabBar.addTab("Item " + to_string(tabBar.tabs.size() + 1)); // add a new tab for each login
                             cout << "Employee " << employeeID << " logged in successfully.\n\n";
                         }
                         else if(employeeID.length() == 3 && employeeID != "123")
@@ -495,6 +496,8 @@ int main()
                     // If "search orders" button clicked, set orderSearch = true
                     // If "save order" button clicked, save order to database
                     // If "cancel order" button clicked, clear current order input
+
+
 
                     // Partial order can be stored and then edited later
                     }
@@ -560,7 +563,7 @@ int main()
             }
 
             window.draw(escapeText); // always show escape text
-            
+            tabBar.draw(window);
             window.display();
         }
 
