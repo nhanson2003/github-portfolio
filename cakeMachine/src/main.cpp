@@ -311,6 +311,8 @@ int main()
                             else if(loggedIn == true && !orderSearch) //buttons from main ordering screen
                                 {
 
+                                    tabBar.check(MousePos); // check if tab bar was clicked
+
                                     // Check if save order button was clicked
                                     if (saveOrderButton.getGlobalBounds().contains(MousePos)) 
                                         {
@@ -477,11 +479,12 @@ int main()
                 window.draw(logoText);
                 window.draw(topLine);
                 window.draw(optionsBar); // draws a semi-transparent bar behind (in front of) buttons
+                if(!orderSearch)
+                    tabBar.draw(window);
             }
 
             window.draw(escapeText); // always show escape text
-            if(!orderSearch)
-                tabBar.draw(window);
+            
             window.display();
         }
 

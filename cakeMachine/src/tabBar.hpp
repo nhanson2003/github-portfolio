@@ -14,7 +14,6 @@ public:
     Tab(float width, float height, float x, float y, const Font& font, const string& title) {
         shape.setSize(Vector2f(width, height));
         shape.setPosition(x, y);
-        shape.setFillColor(Color(200, 200, 200));
         shape.setOutlineColor(Color::Black);
         shape.setOutlineThickness(1.f);
 
@@ -41,9 +40,21 @@ public:
     float y, height;
     const Font& font;
     float windowWidth;
+    int currentTab = -1;
+
+    RectangleShape addTabButton;
+    Text addTabLabel;
 
     TabBar(float y, float height, float windowWidth, const Font& font)
-        : y(y), height(height), windowWidth(windowWidth), font(font) {}
+        : y(y), height(height), windowWidth(windowWidth), font(font),
+          addTabButton(Vector2f(height, height)),
+          addTabLabel("+", font, 18)
+    {
+        addTabButton.setOutlineColor(Color::Black);
+        addTabButton.setOutlineThickness(1.f);
+        addTabButton.setSize(Vector2f(height, height));
+        addTabLabel.setFillColor(Color::Black);
+    }
 
     void addTab(const string& title) 
     {
@@ -58,14 +69,62 @@ public:
         // Add new tab
         Tab newTab(tabWidth, height, tabs.size() * tabWidth, y, font, title);
         tabs.push_back(newTab);
+        currentTab = tabs.size() - 1;
     }
 
     void draw(RenderWindow& window) 
     {
         for (auto& tab : tabs) 
         {
+            if(&tab == &tabs[currentTab])
+                tab.shape.setFillColor(Color(150, 150, 200)); // highlight selected tab
+            else
+                tab.shape.setFillColor(Color::White);
+
             window.draw(tab.shape);
             window.draw(tab.label);
+        }
+
+        if(tabs.size() < 5) // limit to 5 tabs for now
+        {
+            addTabButton.setPosition(tabs.size() * (windowWidth / (tabs.size() + 1)), y);
+            addTabLabel.setPosition(addTabButton.getPosition().x + height/2 - addTabLabel.getLocalBounds().width/2, 
+                                    addTabButton.getPosition().y + height/2 - addTabLabel.getLocalBounds().height/2 - 5);
+            
+            window.draw(addTabButton);
+            window.draw(addTabLabel);
+        }
+    }
+
+    void check(const Vector2f& mousePos) 
+    {
+        if (addTabButton.getGlobalBounds().contains(mousePos) && tabs.size() < 5)
+        {
+            float tabWidth = windowWidth / (tabs.size() < 4 ? (tabs.size() + 2) : (tabs.size() + 1));
+
+            // Add new tab
+            Tab newTab(tabWidth, height, tabs.size() * tabWidth, y, font, "Item " + to_string(tabs.size() + 1));
+            tabs.push_back(newTab);
+
+            //select the new tab and deselect previous
+            currentTab = tabs.size() - 1;
+
+            // Resize all tabs
+            for (size_t i = 0; i < tabs.size(); ++i) 
+                {
+                    tabs[i].setSize(tabWidth, height);
+                    tabs[i].setPosition(i * tabWidth, y);
+                }
+
+            //cout << "Added new tab. Total tabs: " << tabs.size() << "\n";
+        }
+
+        // Check if any tab was clicked
+        for (size_t i = 0; i < tabs.size(); ++i) 
+        {
+            if (tabs[i].shape.getGlobalBounds().contains(mousePos)) 
+                currentTab = i;
+            
         }
     }
 };
