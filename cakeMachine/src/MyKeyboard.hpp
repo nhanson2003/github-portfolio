@@ -66,10 +66,10 @@ public:
                 return event.key.shift ? "Y" : "y";
             else if(event.key.code == Keyboard::Z)
                 return event.key.shift ? "Z" : "z";
-            else return ""; // Return empty string for non-handled keys
+            else return "^"; // was crashing when returning empty string
         }
         else
-        {
+        {   
             if(event.key.code == Keyboard::Num1)
                 return "1";
             else if(event.key.code == Keyboard::Num2)
@@ -90,7 +90,9 @@ public:
                 return "9";
             else if(event.key.code == Keyboard::Num0)
                 return "0";
-            else return ""; // Return empty string for non-handled keys
+            else 
+                return "^"; // was crashing when returning empty string
+            
         }
     }
 };

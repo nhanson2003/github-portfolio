@@ -10,8 +10,11 @@ class Tab {
 public:
     RectangleShape shape;
     Text label;
+    float width, height, x, y;
 
-    Tab(float width, float height, float x, float y, const Font& font, const string& title) {
+    Tab(float width, float height, float x, float y, const Font& font, const string& title) 
+        : width(width), height(height), x(x), y(y)
+    {
         shape.setSize(Vector2f(width, height));
         shape.setPosition(x, y);
         shape.setOutlineColor(Color::Black);
@@ -39,6 +42,16 @@ public:
     void rename(int newIndex) 
     {
         label.setString("Item " + to_string(newIndex + 1));
+    }
+
+    void rename(int newIndex, string& name) 
+    {
+        label.setString("Item " + to_string(newIndex + 1) + ": " + name);
+    }
+
+    void centerLabel()
+    {
+        label.setPosition(x + width/2 - label.getLocalBounds().width/2, y + height/2 - label.getLocalBounds().height/2 - 5);
     }
 };
 
@@ -106,6 +119,7 @@ public:
 
     void check(const Vector2f& mousePos) 
     {
+        //checks add tab button
         if (addTabButton.getGlobalBounds().contains(mousePos) && tabs.size() < 5)
         {
             float tabWidth = windowWidth / (tabs.size() < 4 ? (tabs.size() + 2) : (tabs.size() + 1));
@@ -157,5 +171,11 @@ public:
                 currentTab = -1; // no tabs left
             }
         }
+    }
+
+    void renameTab(string name)
+    {
+        tabs[currentTab].rename(currentTab, name);
+        tabs[currentTab].centerLabel();
     }
 };

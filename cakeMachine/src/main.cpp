@@ -241,19 +241,26 @@ int main()
 
     float tabBarY = topLine.getPosition().y + topLine.getSize().y; // place below topLine
     TabBar tabBar(tabBarY, 40, width, font); // y=tabBarY, height=40
+    Event event; // create an event object to handle events
 
     while (window.isOpen()) 
     {
         window.clear(Color::White);
 
-        Event event; // create an event object to handle events
         newEvent = window.pollEvent(event); // populates event if there is one (click or key press)
         
         if (event.type == Event::Closed || (event.type == Event::KeyPressed && event.key.code == Keyboard::Escape))
                 window.close();     //exits while loop and exits program
 
-        if (event.type == Event::KeyPressed) 
+        if (event.type == Event::KeyPressed && newEvent == true) // checks for key press event
             {
+                if(timeoutClock.getElapsedTime().asSeconds() > timeoutTime) // if timed out,  ignore clicks until screen resets
+                                {
+                                    newEvent = false; // reset new event
+                                    timeoutClock.restart(); // resests due to activity
+                                    continue; // continue; ignores the click until screen resets
+                                }
+
                 if(event.key.code == Keyboard::BackSpace && !employeeID.empty() && !loggedIn) // handle backspace during login
                     {
                         employeeID.pop_back(); // remove last character from employee ID input
@@ -261,7 +268,8 @@ int main()
                     }
                 else if(!loggedIn) // ignore other key presses if not logged in
                     {
-                        employeeID += keyboard.check(event, loggedIn);
+                        if(keyboard.check(event, loggedIn) != "^") // was crashing when empty string returned
+                            employeeID += keyboard.check(event, loggedIn);
                         cout << "LOGIN KEYPAD: Key " << employeeID.substr(employeeID.length() - 1) << " pressed === EmployeeId: " << employeeID << "\n";
                     }
 
@@ -273,6 +281,7 @@ int main()
                     {
                         searchMethod(search);
                         orderFound = true; // only for testing
+                        
                         // search handler
                     }
                     else
@@ -499,6 +508,7 @@ int main()
                 window.draw(optionsBar); // draws a semi-transparent bar behind (in front of) buttons
                 if(!orderSearch)
                     tabBar.draw(window);
+                //tabBar.renameTab("Sample Item Name"); // testing purposes   
             }
 
             window.draw(escapeText); // always show escape text
