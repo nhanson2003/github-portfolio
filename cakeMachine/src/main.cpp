@@ -7,9 +7,32 @@
 #include <vector>
 
 #include <unistd.h>
+#include "TabBar.hpp"
+#include "MyKeyboard.hpp"
 
 using namespace std;
 using namespace sf;
+
+int searchMethod(string search)
+{
+    //search handler
+    cout << "Search Orders using: " << search << "\n";
+
+    return 0;
+}
+
+int loadOrder(string orderID)
+{
+    //load order handler
+    cout << "Loading Order ID: " << orderID << "\n";
+
+    // opens an instance or main ordering screen with order loaded into be edited over the search screen
+    // changes searchOrder button to back to the search screen
+
+    // automatically saves changes to the order when exiting back to search screen or main screen
+
+    return 0;
+}
 
 int main() 
 {
@@ -21,10 +44,13 @@ int main()
 
 
     RenderWindow window(VideoMode::getDesktopMode(), "Cake Machine", Style::Fullscreen);
+    MyKeyboard keyboard;
 
+    
     window.clear(Color::White);
     window.display();
 
+    // ======== Fonts ========
     Font font;
     if (!font.loadFromFile("assets/arial.ttf")) 
         {
@@ -54,9 +80,9 @@ int main()
     idleText.setFillColor(black);
     idleText.setPosition(width / 2 - idleText.getGlobalBounds().width / 2, height / 3 - idleText.getGlobalBounds().height / 2);
     
-    Text escapeText("Press ESC to exit", font, 16);
+    Text escapeText("Press ESC to exit", font, 14);
     escapeText.setFillColor(black);
-    escapeText.setPosition(width - escapeText.getGlobalBounds().width - 20, height - escapeText.getGlobalBounds().height - 10);
+    escapeText.setPosition(width - escapeText.getGlobalBounds().width - 5, height - escapeText.getGlobalBounds().height - 15);
 
     Text logoText("CakeMachine", font2, 42);
         logoText.setFillColor(black);
@@ -90,6 +116,8 @@ int main()
     RectangleShape topLine(Vector2f(width, 1));
             topLine.setFillColor(black);
 
+        
+
     // ==================== Buttons ====================
     
     Vector2f buttonSize(width/5, optionsBar.getGlobalBounds().height/1.45);
@@ -113,7 +141,7 @@ int main()
             cancelOrderButton.setFillColor(Color::Transparent);
             cancelOrderButton.setOutlineColor(black);
             cancelOrderButton.setOutlineThickness(2.f);
-            cancelOrderButton.setPosition(50, genericGuiText);
+            cancelOrderButton.setPosition(window.getSize().x / 50, genericGuiText);
         Text cancelOrderText("Cancel Order", font, 20);
             cancelOrderText.setFillColor(black);
             cancelOrderText.setPosition(cancelOrderButton.getPosition().x + (cancelOrderButton.getSize().x / 2) - (cancelOrderText.getGlobalBounds().width / 2), 
@@ -139,6 +167,16 @@ int main()
                     saveOrderText.setPosition(saveOrderButton.getPosition().x + (saveOrderButton.getSize().x / 2) - (saveOrderText.getGlobalBounds().width / 2), 
                                             genericGuiText + (saveOrderButton.getSize().y / 2) - (saveOrderText.getGlobalBounds().height / 2) - 5);
 
+
+        RectangleShape cancelItemButton(buttonSize);
+            cancelItemButton.setFillColor(Color::Transparent);
+            cancelItemButton.setOutlineColor(black);
+            cancelItemButton.setOutlineThickness(2.f);
+            cancelItemButton.setPosition(saveOrderButton.getPosition().x + editOrderButton.getSize().x + 50, genericGuiText);
+        Text cancelItemText("Cancel Item", font, 20);
+            cancelItemText.setFillColor(black);
+            cancelItemText.setPosition(cancelItemButton.getPosition().x + (cancelItemButton.getSize().x / 2) - (cancelItemText.getGlobalBounds().width / 2), 
+                                    genericGuiText + (cancelItemButton.getSize().y / 2) - (cancelItemText.getGlobalBounds().height / 2) - 5);                                  
         // ======= Search Bar ========
 
         RectangleShape orderSearchBar(Vector2f(width / 1.5, height / 20));
@@ -164,8 +202,9 @@ int main()
                     
     
         // ======= Keypad Buttons =======
-        map<string, CircleShape> keypadButtons;
-        map<string, Text> keypadButtonTexts;
+        map<string, CircleShape> keypadButtons; // easier to keep these here instead of in a method
+        map<string, Text> keypadButtonTexts; // used only for text on buttons not for input checking
+
         float buttonRadius = width / 40.f; // button radius scales with window size
         float offset = buttonRadius / 3.f; // space between buttons
         for (int i = 1; i <= 10; ++i)  // create keypad buttons 1-9 and 0
@@ -200,8 +239,12 @@ int main()
     
         // ==============================================================
 
+    float tabBarY = topLine.getPosition().y + topLine.getSize().y; // place below topLine
+    TabBar tabBar(tabBarY, 40, width, font); // y=tabBarY, height=40
+
     while (window.isOpen()) 
     {
+        window.clear(Color::White);
 
         Event event; // create an event object to handle events
         newEvent = window.pollEvent(event); // populates event if there is one (click or key press)
@@ -216,6 +259,11 @@ int main()
                         employeeID.pop_back(); // remove last character from employee ID input
                         cout << "LOGIN KEYPAD: Backspace pressed\n";
                     }
+                else if(!loggedIn) // ignore other key presses if not logged in
+                    {
+                        employeeID += keyboard.check(event, loggedIn);
+                        cout << "LOGIN KEYPAD: Key " << employeeID.substr(employeeID.length() - 1) << " pressed === EmployeeId: " << employeeID << "\n";
+                    }
 
                 if(orderSearch)
                 {
@@ -223,63 +271,13 @@ int main()
                         search.pop_back();
                     else if(event.key.code == Keyboard::Enter && !search.empty())
                     {
+                        searchMethod(search);
                         orderFound = true; // only for testing
                         // search handler
                     }
                     else
                     {
-                        if(event.key.code == Keyboard::A)
-                           /*Keyboard::isKeyPressed(Keyboard::Shift) ? search += "A" :*/ search += "a";
-                        else if(event.key.code == Keyboard::B)
-                            search += "b";
-                        else if(event.key.code == Keyboard::C)
-                            search += "c";
-                        else if(event.key.code == Keyboard::D)
-                            search += "d";
-                        else if(event.key.code == Keyboard::E)
-                            search += "e";    
-                        else if(event.key.code == Keyboard::F)
-                            search += "f";
-                        else if(event.key.code == Keyboard::G)
-                            search += "g";
-                        else if(event.key.code == Keyboard::H)
-                            search += "h";
-                        else if(event.key.code == Keyboard::I)
-                            search += "i";
-                        else if(event.key.code == Keyboard::J)
-                            search += "j";
-                        else if(event.key.code == Keyboard::K)
-                            search += "k";
-                        else if(event.key.code == Keyboard::L)
-                            search += "l";
-                        else if(event.key.code == Keyboard::M)
-                            search += "m";
-                        else if(event.key.code == Keyboard::N)
-                            search += "n";
-                        else if(event.key.code == Keyboard::O)
-                            search += "o";
-                        else if(event.key.code == Keyboard::P)
-                            search += "p";
-                        else if(event.key.code == Keyboard::Q)
-                            search += "q";
-                        else if(event.key.code == Keyboard::R)
-                            search += "r";
-                        else if(event.key.code == Keyboard::S)
-                            search += "s";
-                        else if(event.key.code == Keyboard::T)
-                            search += "t";
-                        else if(event.key.code == Keyboard::U)
-                            search += "u";
-                        else if(event.key.code == Keyboard::V)
-                            search += "v";
-                        else if(event.key.code == Keyboard::W)
-                            search += "w";
-                        else if(event.key.code == Keyboard::X)
-                            search += "x";
-                        else if(event.key.code == Keyboard::Y)
-                            search += "y";
-                        else if(event.key.code == Keyboard::Z)
-                            search += "z";
+                        search += keyboard.check(event, loggedIn);
                     }
                         
                 }
@@ -323,6 +321,8 @@ int main()
                             else if(loggedIn == true && !orderSearch) //buttons from main ordering screen
                                 {
 
+                                    tabBar.check(MousePos); // check if tab bar was clicked
+
                                     // Check if save order button was clicked
                                     if (saveOrderButton.getGlobalBounds().contains(MousePos)) 
                                         {
@@ -339,13 +339,19 @@ int main()
                                             cout << "Cancel Order Button clicked\n";
                                             // Handle cancel order button click
                                         }
+                                    else if (cancelItemButton.getGlobalBounds().contains(MousePos)) 
+                                        {
+                                            tabBar.closeTab();
+                                            cout << "Cancel Item Button clicked\n";
+                                            // Handle cancel item button click
+                                        }
                                 }
                                 else if(orderSearch)
                                 {
                                     if(searchButton.getGlobalBounds().contains(MousePos) && !search.empty())
                                         {
                                             //search handler (or set flag and handle elsewhere)
-                                            cout << "Search Orders using: " << search << "\n";
+                                            searchMethod(search);
                                             orderFound = true; // testing purposes
                                         }
 
@@ -373,7 +379,6 @@ int main()
 
             }
 
-            window.clear(Color::White);
 
 
         // ==================================== Main GUI ====================================
@@ -384,7 +389,7 @@ int main()
                     {
                         // Draw login interface
 
-                        for(auto& button : keypadButtons) 
+                        for(auto& button : keypadButtons)
                             window.draw(button.second);
 
                         for (auto& buttonText : keypadButtonTexts)
@@ -402,6 +407,7 @@ int main()
                         if(employeeID.length() == 3 && employeeID == "123") // temp hardcoded employee ID for testing
                         {
                             loggedIn = true;
+                            tabBar.addTab("Item " + to_string(tabBar.tabs.size() + 1)); // add a new tab for each login
                             cout << "Employee " << employeeID << " logged in successfully.\n\n";
                         }
                         else if(employeeID.length() == 3 && employeeID != "123")
@@ -419,12 +425,16 @@ int main()
                         window.draw(searchOrdersText);
                         window.draw(cancelOrderButton);
                         window.draw(cancelOrderText);
+                        window.draw(cancelItemButton);
+                        window.draw(cancelItemText);
 
                     // "save order," "cancel order," and "search orders" buttons bottom of screen
                     // Button handling will be done in mouse click event handler above
                     // If "search orders" button clicked, set orderSearch = true
                     // If "save order" button clicked, save order to database
                     // If "cancel order" button clicked, clear current order input
+
+
 
                     // Partial order can be stored and then edited later
                     }
@@ -487,6 +497,8 @@ int main()
                 window.draw(logoText);
                 window.draw(topLine);
                 window.draw(optionsBar); // draws a semi-transparent bar behind (in front of) buttons
+                if(!orderSearch)
+                    tabBar.draw(window);
             }
 
             window.draw(escapeText); // always show escape text
@@ -497,3 +509,4 @@ int main()
     cout << "\n\n========================\nExit Code: 0\nSuccessful Execution\n" << endl;
     return 0;
 }
+

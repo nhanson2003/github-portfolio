@@ -58,6 +58,17 @@
   "C_Cpp_Runner.msvcSecureNoWarnings": false,
   "cmake.sourceDirectory": "/Users/nicholashanson/Repos/cake/cakeMachine",
   "files.associations": {
-    "ios": "cpp"
+    "ios": "cpp",
+    "__hash_table": "cpp",
+    "__split_buffer": "cpp",
+    "__tree": "cpp",
+    "deque": "cpp",
+    "forward_list": "cpp",
+    "map": "cpp",
+    "string": "cpp",
+    "unordered_map": "cpp",
+    "vector": "cpp",
+    "unordered_set": "cpp",
+    "string_view": "cpp"
   }
 }
