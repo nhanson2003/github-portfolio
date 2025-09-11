@@ -80,9 +80,9 @@ int main()
     idleText.setFillColor(black);
     idleText.setPosition(width / 2 - idleText.getGlobalBounds().width / 2, height / 3 - idleText.getGlobalBounds().height / 2);
     
-    Text escapeText("Press ESC to exit", font, 16);
+    Text escapeText("Press ESC to exit", font, 14);
     escapeText.setFillColor(black);
-    escapeText.setPosition(width - escapeText.getGlobalBounds().width - 20, height - escapeText.getGlobalBounds().height - 10);
+    escapeText.setPosition(width - escapeText.getGlobalBounds().width - 5, height - escapeText.getGlobalBounds().height - 15);
 
     Text logoText("CakeMachine", font2, 42);
         logoText.setFillColor(black);
