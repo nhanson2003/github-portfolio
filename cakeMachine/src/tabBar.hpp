@@ -25,12 +25,20 @@ public:
         label.setPosition(x + width/2 - label.getLocalBounds().width/2, y + height/2 - label.getLocalBounds().height/2 - 5);
     }
 
-    void setSize(float width, float height) {
+    void setSize(float width, float height) 
+    {
         shape.setSize(Vector2f(width, height));
     }
-    void setPosition(float x, float y) {
+
+    void setPosition(float x, float y) 
+    {
         shape.setPosition(x, y);
         label.setPosition(x + shape.getSize().x/2 - label.getLocalBounds().width/2, y + shape.getSize().y/2 - label.getLocalBounds().height/2 - 5);
+    }
+
+    void rename(int newIndex) 
+    {
+        label.setString("Item " + to_string(newIndex + 1));
     }
 };
 
@@ -124,7 +132,30 @@ public:
         {
             if (tabs[i].shape.getGlobalBounds().contains(mousePos)) 
                 currentTab = i;
-            
+        }
+    }
+
+    void closeTab()
+    {
+        if(currentTab != -1)
+        {
+            tabs.erase(tabs.begin() + currentTab);
+            // Resize remaining tabs
+            if(tabs.size() > 0)
+            {
+                float tabWidth = windowWidth / (tabs.size() + 1);
+                for (size_t i = 0; i < tabs.size(); ++i) 
+                {
+                    tabs[i].setSize(tabWidth, height);
+                    tabs[i].setPosition(i * tabWidth, y);
+                    tabs[i].rename(i); // rename to maintain order
+                }
+                currentTab = min(currentTab, (int)tabs.size() - 1); // adjust currentTab index
+            }
+            else
+            {
+                currentTab = -1; // no tabs left
+            }
         }
     }
 };

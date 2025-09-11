@@ -167,6 +167,16 @@ int main()
                     saveOrderText.setPosition(saveOrderButton.getPosition().x + (saveOrderButton.getSize().x / 2) - (saveOrderText.getGlobalBounds().width / 2), 
                                             genericGuiText + (saveOrderButton.getSize().y / 2) - (saveOrderText.getGlobalBounds().height / 2) - 5);
 
+
+        RectangleShape cancelItemButton(buttonSize);
+            cancelItemButton.setFillColor(Color::Transparent);
+            cancelItemButton.setOutlineColor(black);
+            cancelItemButton.setOutlineThickness(2.f);
+            cancelItemButton.setPosition(saveOrderButton.getPosition().x + editOrderButton.getSize().x + 50, genericGuiText);
+        Text cancelItemText("Cancel Item", font, 20);
+            cancelItemText.setFillColor(black);
+            cancelItemText.setPosition(cancelItemButton.getPosition().x + (cancelItemButton.getSize().x / 2) - (cancelItemText.getGlobalBounds().width / 2), 
+                                    genericGuiText + (cancelItemButton.getSize().y / 2) - (cancelItemText.getGlobalBounds().height / 2) - 5);                                  
         // ======= Search Bar ========
 
         RectangleShape orderSearchBar(Vector2f(width / 1.5, height / 20));
@@ -329,6 +339,12 @@ int main()
                                             cout << "Cancel Order Button clicked\n";
                                             // Handle cancel order button click
                                         }
+                                    else if (cancelItemButton.getGlobalBounds().contains(MousePos)) 
+                                        {
+                                            tabBar.closeTab();
+                                            cout << "Cancel Item Button clicked\n";
+                                            // Handle cancel item button click
+                                        }
                                 }
                                 else if(orderSearch)
                                 {
@@ -409,6 +425,8 @@ int main()
                         window.draw(searchOrdersText);
                         window.draw(cancelOrderButton);
                         window.draw(cancelOrderText);
+                        window.draw(cancelItemButton);
+                        window.draw(cancelItemText);
 
                     // "save order," "cancel order," and "search orders" buttons bottom of screen
                     // Button handling will be done in mouse click event handler above
