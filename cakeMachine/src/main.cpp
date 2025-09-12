@@ -416,7 +416,10 @@ int main()
                         if(employeeID.length() == 3 && employeeID == "123") // temp hardcoded employee ID for testing
                         {
                             loggedIn = true;
+
+                            // no need to add condition to check if there is already a tab, tabs will close during logout
                             tabBar.addTab("Item " + to_string(tabBar.tabs.size() + 1)); // add a new tab for each login
+                            
                             cout << "Employee " << employeeID << " logged in successfully.\n\n";
                         }
                         else if(employeeID.length() == 3 && employeeID != "123")
