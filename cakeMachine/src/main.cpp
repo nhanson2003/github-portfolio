@@ -109,7 +109,7 @@ int main()
 
     RectangleShape optionsBar(Vector2f(width, height/12));
             Color barColor = black;
-            barColor.a = 35;
+            barColor.a = 25;
             optionsBar.setFillColor(barColor);
             optionsBar.setPosition(0, height - optionsBar.getGlobalBounds().height);
     
@@ -281,7 +281,7 @@ int main()
                     {
                         searchMethod(search);
                         orderFound = true; // only for testing
-                        
+
                         // search handler
                     }
                     else

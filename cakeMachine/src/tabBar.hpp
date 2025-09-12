@@ -3,6 +3,8 @@
 #include <vector>
 #include <string>
 
+#include "OrderingScreen.hpp"
+
 using namespace sf;
 using namespace std;
 
@@ -11,9 +13,10 @@ public:
     RectangleShape shape;
     Text label;
     float width, height, x, y;
+    OrderingScreen order;
 
     Tab(float width, float height, float x, float y, const Font& font, const string& title) 
-        : width(width), height(height), x(x), y(y)
+        : width(width), height(height), x(x), y(y), order(y, height, font)
     {
         shape.setSize(Vector2f(width, height));
         shape.setPosition(x, y);
@@ -52,6 +55,11 @@ public:
     void centerLabel()
     {
         label.setPosition(x + width/2 - label.getLocalBounds().width/2, y + height/2 - label.getLocalBounds().height/2 - 5);
+    }
+
+    void drawOrder(RenderWindow& window)
+    {
+        order.draw(window);
     }
 };
 
@@ -98,12 +106,13 @@ public:
         for (auto& tab : tabs) 
         {
             if(&tab == &tabs[currentTab])
-                tab.shape.setFillColor(Color(150, 150, 200)); // highlight selected tab
+                tab.shape.setFillColor(Color(Color(100, 100, 150, 50))); // highlight selected tab
             else
                 tab.shape.setFillColor(Color::White);
 
             window.draw(tab.shape);
             window.draw(tab.label);
+            tab.drawOrder(window);
         }
 
         if(tabs.size() < 5) // limit to 5 tabs for now
