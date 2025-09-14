@@ -66,7 +66,7 @@ public:
                 return event.key.shift ? "Y" : "y";
             else if(event.key.code == Keyboard::Z)
                 return event.key.shift ? "Z" : "z";
-            else return "^"; // was crashing when returning empty string
+            else return ""; // was crashing when returning empty string
         }
         else
         {   
@@ -91,7 +91,7 @@ public:
             else if(event.key.code == Keyboard::Num0)
                 return "0";
             else 
-                return "^"; // was crashing when returning empty string
+                return ""; // was crashing when returning empty string
             
         }
     }

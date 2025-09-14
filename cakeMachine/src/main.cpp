@@ -268,9 +268,10 @@ int main()
                     }
                 else if(!loggedIn) // ignore other key presses if not logged in
                     {
-                        if(keyboard.check(event, loggedIn) != "^") // was crashing when empty string returned
-                            employeeID += keyboard.check(event, loggedIn);
-                        cout << "LOGIN KEYPAD: Key " << employeeID.substr(employeeID.length() - 1) << " pressed === EmployeeId: " << employeeID << "\n";
+                        employeeID += keyboard.check(event, loggedIn);
+
+                        if(!employeeID.empty()) // only log if something was added (ignores all non number keys)
+                            cout << "LOGIN KEYPAD: Key " << employeeID.substr(employeeID.length() - 1)  << " pressed === EmployeeId: " << employeeID << "\n";
                     }
 
                 if(orderSearch)
