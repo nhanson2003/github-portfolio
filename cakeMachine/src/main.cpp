@@ -280,7 +280,7 @@ int main()
                         search.pop_back();
                     else if(event.key.code == Keyboard::Enter && !search.empty())
                     {
-                        searchMethod(search);
+                        searchMethod(search); // searches orders
                         orderFound = true; // only for testing
 
                         // search handler
@@ -347,7 +347,12 @@ int main()
                                     else if (cancelOrderButton.getGlobalBounds().contains(MousePos)) 
                                         {
                                             cout << "Cancel Order Button clicked\n";
-                                            // Handle cancel order button click
+
+                                            tabBar.clearTabs(); // delete all tabs when order is cancelled
+                                            loggedIn = false; // logs out employee
+                                            employeeID = ""; // clear employee ID input
+                                            cout << "Logging out due to order cancellation.\n\n";
+                                            
                                         }
                                     else if (cancelItemButton.getGlobalBounds().contains(MousePos)) 
                                         {
@@ -361,7 +366,7 @@ int main()
                                     if(searchButton.getGlobalBounds().contains(MousePos) && !search.empty())
                                         {
                                             //search handler (or set flag and handle elsewhere)
-                                            searchMethod(search);
+                                            searchMethod(search); // searches orders
                                             orderFound = true; // testing purposes
                                         }
 
@@ -375,8 +380,13 @@ int main()
                                         else if(cancelOrderButton.getGlobalBounds().contains(MousePos)) 
                                             {
                                                 // sets flag | ignored on baking list, not deleted. Can still be found.
-                                                cout << "Cancel Order Button clicked\n";
-                                                // Handle cancel order button click
+                                                
+                                                cout << "Order cancelled. Will no longer be visible on baking list.\n"; // not working
+                                                orderSearch = false; // return to main ordering screen
+                                                orderFound = false; // reset order found flag
+
+                                                    // sets a flag on that order to be ignored on baking list, not deleted. Can still be found.
+                                                
                                             }
                                     }
                                 }

@@ -70,6 +70,7 @@ public:
     const Font& font;
     float windowWidth;
     int currentTab = -1;
+    
 
     RectangleShape addTabButton;
     Text addTabLabel;
@@ -186,5 +187,11 @@ public:
     {
         tabs[currentTab].rename(currentTab, name);
         tabs[currentTab].centerLabel();
+    }
+
+    void clearTabs()
+    {
+        tabs.clear();
+        currentTab = -1;
     }
 };
