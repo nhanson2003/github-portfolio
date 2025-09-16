@@ -192,7 +192,7 @@ public:
                 {
                     tabs[i].setSize(tabWidth, height);
                     tabs[i].setPosition((windowWidth / 6) + ((i - 1) * tabWidth), y);
-                    //tabs[i].rename(i - 1); // rename to maintain order
+                    tabs[i].rename(i - 1); // rename to maintain order
                 }
                 currentTab = min(currentTab, (int)tabs.size() - 1); // adjust currentTab index
             }
