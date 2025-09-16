@@ -15,8 +15,8 @@ public:
     float width, height, x, y;
     OrderingScreen order;
 
-    Tab(float width, float height, float x, float y, const Font& font, const string& title) 
-        : width(width), height(height), x(x), y(y), order(y, height, font)
+    Tab(float width, float height, float x, float y, const Font& font, const string& title, bool contactInfo) 
+        : width(width), height(height), x(x), y(y), order(y, height, font, contactInfo)
     {
         shape.setSize(Vector2f(width, height));
         shape.setPosition(x, y);
@@ -107,7 +107,7 @@ public:
         } 
 
         // Add new tab
-        Tab newTab(tabWidth, height, (windowWidth / 6) + ((tabs.size() - 1) * tabWidth), y, font, title);
+        Tab newTab(tabWidth, height, (windowWidth / 6) + ((tabs.size() - 1) * tabWidth), y, font, title, false);
         tabs.push_back(newTab);
         currentTab = tabs.size() - 1; // select the new tab
     }
@@ -115,7 +115,7 @@ public:
     void addContactTab() 
     {
         // Add new tab
-        Tab newTab(windowWidth / 6, height, 0, y, font, "Contact Info");
+        Tab newTab(windowWidth / 6, height, 0, y, font, "Contact Info", true);
         tabs.push_back(newTab);
         currentTab = 0;
     }
@@ -152,7 +152,7 @@ public:
             float tabWidth = tabBarWidth / (tabs.size() < 5 ? (tabs.size() + 1) : (tabs.size()));
 
             // Add new tab
-            Tab newTab(tabWidth, height, ((tabs.size() - 1) * tabWidth) + windowWidth / 6, y, font, "Item " + to_string(tabs.size()));
+            Tab newTab(tabWidth, height, ((tabs.size() - 1) * tabWidth) + windowWidth / 6, y, font, "Item " + to_string(tabs.size()), false);
             tabs.push_back(newTab);
 
             //select the new tab and deselect previous
@@ -211,8 +211,7 @@ public:
 
     void clearTabs()
     {
-        for(int i = 1; i < tabs.size(); ++i) // keep first tab (contact info)
-            tabs.erase(tabs.begin() + i);
+        tabs.clear();
         currentTab = 0;
     }
 };
