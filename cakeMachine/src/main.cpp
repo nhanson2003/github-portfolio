@@ -9,30 +9,12 @@
 #include <unistd.h>
 #include "TabBar.hpp"
 #include "MyKeyboard.hpp"
+#include "IdleScreen.hpp"
+#include "Keypad.hpp"
 
 using namespace std;
 using namespace sf;
 
-int searchMethod(string search)
-{
-    //search handler
-    cout << "Search Orders using: " << search << "\n";
-
-    return 0;
-}
-
-int loadOrder(string orderID)
-{
-    //load order handler
-    cout << "Loading Order ID: " << orderID << "\n";
-
-    // opens an instance or main ordering screen with order loaded into be edited over the search screen
-    // changes searchOrder button to back to the search screen
-
-    // automatically saves changes to the order when exiting back to search screen or main screen
-
-    return 0;
-}
 
 int main() 
 {
@@ -74,15 +56,6 @@ int main()
     // ======== Constants =======
     float width = window.getSize().x;
     float height = window.getSize().y;
-
-
-    Text idleText("Welcome to the Cake Machine!", font, 24);
-    idleText.setFillColor(black);
-    idleText.setPosition(width / 2 - idleText.getGlobalBounds().width / 2, height / 3 - idleText.getGlobalBounds().height / 2);
-    
-    Text escapeText("Press ESC to exit", font, 14);
-    escapeText.setFillColor(black);
-    escapeText.setPosition(width - escapeText.getGlobalBounds().width - 5, height - escapeText.getGlobalBounds().height - 15);
 
     Text logoText("CakeMachine", font2, 42);
         logoText.setFillColor(black);
@@ -242,6 +215,8 @@ int main()
     float tabBarY = topLine.getPosition().y + topLine.getSize().y; // place below topLine
     TabBar tabBar(tabBarY, 40, width, font); // y=tabBarY, height=40
     Event event; // create an event object to handle events
+    IdleScreen idleScreen(width, height, font); // create idle screen object
+    Keypad keypad(width, height, font); // create keypad object
 
     while (window.isOpen()) 
     {
@@ -280,7 +255,7 @@ int main()
                         search.pop_back();
                     else if(event.key.code == Keyboard::Enter && !search.empty())
                     {
-                        searchMethod(search); // searches orders
+                        //searchMethod(search); // searches orders
                         orderFound = true; // only for testing
 
                         // search handler
@@ -366,7 +341,7 @@ int main()
                                     if(searchButton.getGlobalBounds().contains(MousePos) && !search.empty())
                                         {
                                             //search handler (or set flag and handle elsewhere)
-                                            searchMethod(search); // searches orders
+                                            //searchMethod(search); // searches orders
                                             orderFound = true; // testing purposes
                                         }
 
@@ -409,18 +384,8 @@ int main()
                     {
                         // Draw login interface
 
-                        for(auto& button : keypadButtons)
-                            window.draw(button.second);
+                        keypad.draw(window); // draws keypad buttons 
 
-                        for (auto& buttonText : keypadButtonTexts)
-                            window.draw(buttonText.second);
-
-                        Text loginPrompt("Enter Employee ID:", font, 24);
-                        loginPrompt.setFillColor(Color::Black);
-                        loginPrompt.setPosition(width / 2 - loginPrompt.getGlobalBounds().width / 2, height / 3 - loginPrompt.getGlobalBounds().height / 2 - 50);
-                        window.draw(loginPrompt); 
-
-                    
                         enteredID.setString("ID: " + employeeID);
                         window.draw(enteredID); 
 
@@ -429,7 +394,7 @@ int main()
                             loggedIn = true;
 
                             // no need to add condition to check if there is already a tab, tabs will close during logout
-                            tabBar.addTab("Item " + to_string(tabBar.tabs.size() + 1)); // add a new tab for each login
+                            tabBar.addContactTab(); // add a new tab for each login
                             
                             cout << "Employee " << employeeID << " logged in successfully.\n\n";
                         }
@@ -507,8 +472,6 @@ int main()
                         loggedIn = false;
                         orderFound = false;
                     }
-
-                    window.draw(idleText); // times out to cakeMachine idle screen
                 } 
 
             //save order method
@@ -520,13 +483,18 @@ int main()
                 window.draw(logoText);
                 window.draw(topLine);
                 window.draw(optionsBar); // draws a semi-transparent bar behind (in front of) buttons
+
                 if(!orderSearch)
                     tabBar.draw(window);
                 //tabBar.renameTab("Sample Item Name"); // testing purposes   
             }
 
-            window.draw(escapeText); // always show escape text
-            
+
+             if(timeoutClock.getElapsedTime().asSeconds() < timeoutTime)
+                idleScreen.draw(window, false);
+            else
+                idleScreen.draw(window, true);
+
             window.display();
         }
 

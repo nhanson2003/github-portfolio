@@ -61,6 +61,12 @@ public:
     {
         order.draw(window);
     }
+
+    void draw(RenderWindow& window) 
+    {
+        window.draw(shape);
+        window.draw(label);
+    }
 };
 
 class TabBar {
@@ -70,6 +76,7 @@ public:
     const Font& font;
     float windowWidth;
     int currentTab = -1;
+    float tabBarWidth;
     
 
     RectangleShape addTabButton;
@@ -84,22 +91,33 @@ public:
         addTabButton.setOutlineThickness(1.f);
         addTabButton.setSize(Vector2f(height, height));
         addTabLabel.setFillColor(Color::Black);
+        
+        tabBarWidth = (windowWidth - (windowWidth / 6)); // initial tab width before any tabs are added
     }
 
     void addTab(const string& title) 
     {
-        float tabWidth = windowWidth / (tabs.size() + 2);
+        float tabWidth = tabBarWidth / tabs.size(); // 5/6 * 1 / number of tabs ( + 1 is contact tab )
+
         // Resize all existing tabs
-        for (size_t i = 0; i < tabs.size(); ++i) 
+        for (size_t i = 1; i < tabs.size(); ++i) 
         {
             tabs[i].setSize(tabWidth, height);
-            tabs[i].setPosition(i * tabWidth, y);
-        }
+            tabs[i].setPosition((windowWidth / 6) + ((i - 1) * tabWidth), y);
+        } 
 
         // Add new tab
-        Tab newTab(tabWidth, height, tabs.size() * tabWidth, y, font, title);
+        Tab newTab(tabWidth, height, (windowWidth / 6) + ((tabs.size() - 1) * tabWidth), y, font, title);
         tabs.push_back(newTab);
-        currentTab = tabs.size() - 1;
+        currentTab = tabs.size() - 1; // select the new tab
+    }
+
+    void addContactTab() 
+    {
+        // Add new tab
+        Tab newTab(windowWidth / 6, height, 0, y, font, "Contact Info");
+        tabs.push_back(newTab);
+        currentTab = 0;
     }
 
     void draw(RenderWindow& window) 
@@ -111,14 +129,13 @@ public:
             else
                 tab.shape.setFillColor(Color::White);
 
-            window.draw(tab.shape);
-            window.draw(tab.label);
+            tab.draw(window);
             tab.drawOrder(window);
         }
 
-        if(tabs.size() < 5) // limit to 5 tabs for now
+        if(tabs.size() < 6) // limit to 6 tabs for now
         {
-            addTabButton.setPosition(tabs.size() * (windowWidth / (tabs.size() + 1)), y);
+            addTabButton.setPosition((tabs.size()-1) * (tabBarWidth / tabs.size()) + windowWidth / 6, y);
             addTabLabel.setPosition(addTabButton.getPosition().x + height/2 - addTabLabel.getLocalBounds().width/2, 
                                     addTabButton.getPosition().y + height/2 - addTabLabel.getLocalBounds().height/2 - 5);
             
@@ -130,22 +147,22 @@ public:
     void check(const Vector2f& mousePos) 
     {
         //checks add tab button
-        if (addTabButton.getGlobalBounds().contains(mousePos) && tabs.size() < 5)
+        if (addTabButton.getGlobalBounds().contains(mousePos) && tabs.size() < 6)
         {
-            float tabWidth = windowWidth / (tabs.size() < 4 ? (tabs.size() + 2) : (tabs.size() + 1));
+            float tabWidth = tabBarWidth / (tabs.size() < 5 ? (tabs.size() + 1) : (tabs.size()));
 
             // Add new tab
-            Tab newTab(tabWidth, height, tabs.size() * tabWidth, y, font, "Item " + to_string(tabs.size() + 1));
+            Tab newTab(tabWidth, height, ((tabs.size() - 1) * tabWidth) + windowWidth / 6, y, font, "Item " + to_string(tabs.size()));
             tabs.push_back(newTab);
 
             //select the new tab and deselect previous
             currentTab = tabs.size() - 1;
 
             // Resize all tabs
-            for (size_t i = 0; i < tabs.size(); ++i) 
+            for (size_t i = 1; i < tabs.size(); ++i) 
                 {
                     tabs[i].setSize(tabWidth, height);
-                    tabs[i].setPosition(i * tabWidth, y);
+                    tabs[i].setPosition((windowWidth / 6) + ((i - 1) * tabWidth), y);
                 }
 
             //cout << "Added new tab. Total tabs: " << tabs.size() << "\n";
@@ -161,24 +178,27 @@ public:
 
     void closeTab()
     {
-        if(currentTab != -1)
+        if(currentTab != 0)
         {
-            tabs.erase(tabs.begin() + currentTab);
+
+           tabs.erase(tabs.begin() + currentTab);
+
             // Resize remaining tabs
-            if(tabs.size() > 0)
+            if(tabs.size() > 1)
             {
-                float tabWidth = windowWidth / (tabs.size() + 1);
-                for (size_t i = 0; i < tabs.size(); ++i) 
+                float tabWidth = tabBarWidth / tabs.size();
+
+                for (size_t i = 1; i < tabs.size(); ++i) 
                 {
                     tabs[i].setSize(tabWidth, height);
-                    tabs[i].setPosition(i * tabWidth, y);
-                    tabs[i].rename(i); // rename to maintain order
+                    tabs[i].setPosition((windowWidth / 6) + ((i - 1) * tabWidth), y);
+                    //tabs[i].rename(i - 1); // rename to maintain order
                 }
                 currentTab = min(currentTab, (int)tabs.size() - 1); // adjust currentTab index
             }
             else
             {
-                currentTab = -1; // no tabs left
+                currentTab = 0; // no tabs left
             }
         }
     }
@@ -191,7 +211,8 @@ public:
 
     void clearTabs()
     {
-        tabs.clear();
-        currentTab = -1;
+        for(int i = 1; i < tabs.size(); ++i) // keep first tab (contact info)
+            tabs.erase(tabs.begin() + i);
+        currentTab = 0;
     }
 };

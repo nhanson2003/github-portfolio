@@ -1,3 +1,4 @@
+#pragma once
 #include <SFML/System.hpp>
 #include <SFML/Window.hpp>
 #include <SFML/Graphics.hpp>
@@ -90,6 +91,8 @@ public:
                 return "9";
             else if(event.key.code == Keyboard::Num0)
                 return "0";
+            else if(event.key.code == Keyboard::Backspace)
+                return "BACKSPACE";
             else 
                 return ""; // was crashing when returning empty string
             
