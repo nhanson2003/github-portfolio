@@ -67,7 +67,14 @@ public:
                 return event.key.shift ? "Y" : "y";
             else if(event.key.code == Keyboard::Z)
                 return event.key.shift ? "Z" : "z";
-            else return ""; // was crashing when returning empty string
+            else if(event.key.code == Keyboard::Backspace)
+                return "BACKSPACE";
+            else if(event.key.code == Keyboard::Space)
+                return " ";
+            else if(event.key.code == Keyboard::Enter)
+                return "ENTER";
+            else 
+                return ""; 
         }
         else
         {   
@@ -94,7 +101,7 @@ public:
             else if(event.key.code == Keyboard::Backspace)
                 return "BACKSPACE";
             else 
-                return ""; // was crashing when returning empty string
+                return "";
             
         }
     }

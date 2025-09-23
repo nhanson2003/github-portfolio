@@ -794,6 +794,7 @@ CMakeFiles/cakeMachine.dir/src/main.cpp.o
  /Library/Developer/CommandLineTools/usr/lib/clang/17/include/stdarg.h
  /Library/Developer/CommandLineTools/usr/lib/clang/17/include/stddef.h
  /Library/Developer/CommandLineTools/usr/lib/clang/17/include/stdint.h
+ /Users/nicholashanson/Repos/cake/cakeMachine/src/BlinkingCursor.hpp
  /Users/nicholashanson/Repos/cake/cakeMachine/src/IdleScreen.hpp
  /Users/nicholashanson/Repos/cake/cakeMachine/src/Keypad.hpp
  /Users/nicholashanson/Repos/cake/cakeMachine/src/MyKeyboard.hpp

@@ -76,14 +76,10 @@ public:
     }
 
     // Handles key events for keypad (numbers only)
-    string check(Event event) 
+    string check(Event event, const Vector2f& mousePos) 
     {
-        Vector2f mousePos;
-
         if (event.type == Event::MouseButtonPressed)
         {
-            Vector2f mousePos = Vector2f(static_cast<float>(Mouse::getPosition().x), static_cast<float>(Mouse::getPosition().y));
-
             for (const auto& button : buttons) // check each button for a click
             {
                 if (button.second.getGlobalBounds().contains(mousePos))

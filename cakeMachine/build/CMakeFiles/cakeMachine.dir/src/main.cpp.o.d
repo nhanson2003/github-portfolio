@@ -871,4 +871,5 @@ CMakeFiles/cakeMachine.dir/src/main.cpp.o: \
   /Users/nicholashanson/Repos/cake/cakeMachine/src/OrderingScreen.hpp \
   /Users/nicholashanson/Repos/cake/cakeMachine/src/MyKeyboard.hpp \
   /Users/nicholashanson/Repos/cake/cakeMachine/src/IdleScreen.hpp \
-  /Users/nicholashanson/Repos/cake/cakeMachine/src/Keypad.hpp
+  /Users/nicholashanson/Repos/cake/cakeMachine/src/Keypad.hpp \
+  /Users/nicholashanson/Repos/cake/cakeMachine/src/BlinkingCursor.hpp

@@ -67,6 +67,11 @@ public:
         window.draw(shape);
         window.draw(label);
     }
+
+    void check(Event& event, const Vector2f& mousePos) 
+    {
+        order.check(event, mousePos);
+    }
 };
 
 class TabBar {
@@ -125,12 +130,15 @@ public:
         for (auto& tab : tabs) 
         {
             if(&tab == &tabs[currentTab])
+            {
                 tab.shape.setFillColor(Color(Color(100, 100, 150, 50))); // highlight selected tab
+                tab.drawOrder(window); // draw the ordering screen for the selected tab
+            }
             else
                 tab.shape.setFillColor(Color::White);
 
             tab.draw(window);
-            tab.drawOrder(window);
+            
         }
 
         if(tabs.size() < 6) // limit to 6 tabs for now
@@ -144,7 +152,7 @@ public:
         }
     }
 
-    void check(const Vector2f& mousePos) 
+    void check(Event& event, const Vector2f& mousePos) 
     {
         //checks add tab button
         if (addTabButton.getGlobalBounds().contains(mousePos) && tabs.size() < 6)
@@ -168,12 +176,14 @@ public:
             //cout << "Added new tab. Total tabs: " << tabs.size() << "\n";
         }
 
-        // Check if any tab was clicked
+        // Check if any tab was clicked and each tab itself
         for (size_t i = 0; i < tabs.size(); ++i) 
         {
             if (tabs[i].shape.getGlobalBounds().contains(mousePos)) 
                 currentTab = i;
+            tabs[i].check(event, mousePos); // check each tab's ordering screen   
         }
+
     }
 
     void closeTab()

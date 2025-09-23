@@ -11,6 +11,7 @@
 #include "MyKeyboard.hpp"
 #include "IdleScreen.hpp"
 #include "Keypad.hpp"
+#include "BlinkingCursor.hpp"
 
 using namespace std;
 using namespace sf;
@@ -74,6 +75,7 @@ int main()
     Vector2f MousePos;          // Holds position of last mouse click | Used to check button clicks
     string employeeID = "";     // stores employee ID input during login
     string search = "";         // stores the search, whenever search button is pressed, this is used to query the database/csv
+    string temp = "";           // temporary string to hold keyboard input and can be used by anything
     
     Text enteredID("ID: " + employeeID, font, 24);
     Text lengthTest("ID: 123", font, 24); // test text to get width of longest possible employee ID
@@ -171,7 +173,7 @@ int main()
 
         Text enteredSearch("" + search, font, 24);
                 enteredSearch.setFillColor(black);
-                enteredSearch.setPosition(orderSearchBar.getPosition().x + 10, orderSearchBar.getPosition().y + (orderSearchBar.getGlobalBounds().height / 2.8 - enteredSearch.getGlobalBounds().height / 2));
+                enteredSearch.setPosition(orderSearchBar.getPosition().x + 10, orderSearchBar.getPosition().y + orderSearchBar.getGlobalBounds().height / 4 - enteredSearch.getGlobalBounds().height / 2);
                     
     
         // ======= Keypad Buttons =======
@@ -217,6 +219,7 @@ int main()
     Event event; // create an event object to handle events
     IdleScreen idleScreen(width, height, font); // create idle screen object
     Keypad keypad(width, height, font); // create keypad object
+    BlinkingCursor cursor; // custom cursor
 
     while (window.isOpen()) 
     {
@@ -226,6 +229,7 @@ int main()
         
         if (event.type == Event::Closed || (event.type == Event::KeyPressed && event.key.code == Keyboard::Escape))
                 window.close();     //exits while loop and exits program
+        
 
         if (event.type == Event::KeyPressed && newEvent == true) // checks for key press event
             {
@@ -251,19 +255,29 @@ int main()
 
                 if(orderSearch)
                 {
-                    if(event.key.code == Keyboard::Backspace && !search.empty())
-                        search.pop_back();
-                    else if(event.key.code == Keyboard::Enter && !search.empty())
-                    {
-                        //searchMethod(search); // searches orders
-                        orderFound = true; // only for testing
+                    temp = keyboard.check(event, loggedIn); 
+                    if(temp == "BACKSPACE")
+                        {
+                            if(!search.empty())
+                                search.pop_back();
+                            cursor.advance(enteredSearch); // takes the string
+                        }
+                    else if(temp == "ENTER")
+                        {
+                            if(!search.empty())
+                            {
+                                //searchMethod(search); // searches orders
+                                orderFound = true; // only for testing
 
-                        // search handler
-                    }
-                    else
+                                // search handler
+                            }
+                        }
+                    else if(!temp.empty())
                     {
-                        search += keyboard.check(event, loggedIn);
+                        search += temp;
+                        cursor.advance(enteredSearch); // takes the string
                     }
+
                         
                 }
 
@@ -306,7 +320,7 @@ int main()
                             else if(loggedIn == true && !orderSearch) //buttons from main ordering screen
                                 {
 
-                                    tabBar.check(MousePos); // check if tab bar was clicked
+                                    tabBar.check(event, MousePos); // check if tab bar was clicked
 
                                     // Check if save order button was clicked
                                     if (saveOrderButton.getGlobalBounds().contains(MousePos)) 
@@ -318,6 +332,8 @@ int main()
                                         {
                                             cout << "Search Orders Button clicked\n";
                                             orderSearch = true; // switch to order search interface
+                                            cursor.advance(enteredSearch); // position cursor in search bar
+                                            cursor.show(true); // show cursor in search bar
                                         }  
                                     else if (cancelOrderButton.getGlobalBounds().contains(MousePos)) 
                                         {
@@ -471,6 +487,9 @@ int main()
                         orderSearch = false;
                         loggedIn = false;
                         orderFound = false;
+
+                        // must be the very last thing and only after confirmation that the order is saved
+                        tabBar.clearTabs(); // delete all tabs when timed out
                     }
                 } 
 
@@ -488,6 +507,9 @@ int main()
                     tabBar.draw(window);
                 //tabBar.renameTab("Sample Item Name"); // testing purposes   
             }
+
+            if(orderSearch)
+                cursor.draw(window);
 
 
              if(timeoutClock.getElapsedTime().asSeconds() < timeoutTime)

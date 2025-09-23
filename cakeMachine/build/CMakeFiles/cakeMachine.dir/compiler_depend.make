@@ -793,6 +793,7 @@ CMakeFiles/cakeMachine.dir/src/main.cpp.o: /Users/nicholashanson/Repos/cake/cake
   /Library/Developer/CommandLineTools/usr/lib/clang/17/include/stdarg.h \
   /Library/Developer/CommandLineTools/usr/lib/clang/17/include/stddef.h \
   /Library/Developer/CommandLineTools/usr/lib/clang/17/include/stdint.h \
+  /Users/nicholashanson/Repos/cake/cakeMachine/src/BlinkingCursor.hpp \
   /Users/nicholashanson/Repos/cake/cakeMachine/src/IdleScreen.hpp \
   /Users/nicholashanson/Repos/cake/cakeMachine/src/Keypad.hpp \
   /Users/nicholashanson/Repos/cake/cakeMachine/src/MyKeyboard.hpp \
@@ -2592,9 +2593,11 @@ CMakeFiles/cakeMachine.dir/src/main.cpp.o: /Users/nicholashanson/Repos/cake/cake
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/_bounds.h:
 
-/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/binder2nd.h:
-
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/lazy.h:
+
+/Users/nicholashanson/Repos/cake/cakeMachine/src/BlinkingCursor.hpp:
+
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/binder2nd.h:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__atomic/kill_dependency.h:
 
