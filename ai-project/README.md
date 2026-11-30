@@ -1,9 +1,9 @@
 ## Original Repository Before Sub Tree Merge
 - [Click Me](https://github.com/nhanson2003/cake)
+- /src and other files for program are within ai-project/CakeMachine/
 
 # cake
 A WIP Order Management Software to be used at a cake shop.
-/src and other files for program are within CakeMachine/
 
 Known bugs:
 
