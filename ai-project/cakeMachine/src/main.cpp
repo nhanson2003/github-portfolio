@@ -1,8 +1,10 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
 #include <SFML/System.hpp>
+#include <fstream>
 #include <iostream>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -19,6 +21,24 @@ using namespace sf;
 
 int main() 
 {
+    set<string> validEmployeeIDs;
+    ifstream employeeIDFile("employee_ids.txt");
+    if (!employeeIDFile.is_open())
+    {
+        cerr << "Error opening employee_ids.txt\n";
+        return -1;
+    }
+
+    string employeeIDLine;
+    while (getline(employeeIDFile, employeeIDLine))
+    {
+        const size_t first = employeeIDLine.find_first_not_of(" \t\r\n");
+        if (first != string::npos)
+        {
+            const size_t last = employeeIDLine.find_last_not_of(" \t\r\n");
+            validEmployeeIDs.insert(employeeIDLine.substr(first, last - first + 1));
+        }
+    }
 
     char cwd[1024];
     if (getcwd(cwd, sizeof(cwd)) != NULL)
@@ -405,7 +425,7 @@ int main()
                         enteredID.setString("ID: " + employeeID);
                         window.draw(enteredID); 
 
-                        if(employeeID.length() == 3 && employeeID == "123") // temp hardcoded employee ID for testing
+                        if(employeeID.length() == 3 && validEmployeeIDs.count(employeeID) > 0)
                         {
                             loggedIn = true;
 
@@ -414,9 +434,14 @@ int main()
                             
                             cout << "Employee " << employeeID << " logged in successfully.\n\n";
                         }
-                        else if(employeeID.length() == 3 && employeeID != "123")
+                        else if(employeeID.length() == 3 && validEmployeeIDs.count(employeeID) == 0)
                         {
                             cout << "===Invalid Employee ID. Cleared input.===\n\n";
+                            employeeID = ""; // clear employee ID input
+                        }
+                        else if(employeeID.length() > 3) // added predominately because of a backspace bug that allowed employeeID to exceed 3 digits. This is a failsafe.
+                        {
+                            cout << "===Employee ID input exceeded 3 digits. Cleared input.===\n\n";
                             employeeID = ""; // clear employee ID input
                         }
                     }

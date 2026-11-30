@@ -11,3 +11,4 @@ add_executable(cakeMachine src/main.cpp)
 target_link_libraries(cakeMachine sfml-graphics sfml-window sfml-system)
 
 file(COPY assets DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+configure_file(employee_ids.txt employee_ids.txt COPYONLY)

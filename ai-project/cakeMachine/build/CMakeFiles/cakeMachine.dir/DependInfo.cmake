@@ -8,7 +8,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "/Users/nicholashanson/Repos/cake/cakeMachine/src/main.cpp" "CMakeFiles/cakeMachine.dir/src/main.cpp.o" "gcc" "CMakeFiles/cakeMachine.dir/src/main.cpp.o.d"
+  "/Users/nicholas/github-portfolio/ai-project/cakeMachine/src/main.cpp" "CMakeFiles/cakeMachine.dir/src/main.cpp.o" "gcc" "CMakeFiles/cakeMachine.dir/src/main.cpp.o.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

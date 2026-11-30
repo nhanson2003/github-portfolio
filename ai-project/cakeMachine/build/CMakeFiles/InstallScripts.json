@@ -1,7 +1,7 @@
 {
 	"InstallScripts" : 
 	[
-		"/Users/nicholashanson/Repos/cake/cakeMachine/build/cmake_install.cmake"
+		"/Users/nicholas/github-portfolio/ai-project/cakeMachine/build/cmake_install.cmake"
 	],
 	"Parallel" : false
 }
