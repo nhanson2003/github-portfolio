@@ -22,6 +22,14 @@ struct OrderItem
     std::string product;
     std::string size;
     double price;
+    std::string cakeFlavor;
+    std::string icing;
+    bool creamCheeseNuts;
+    std::string writing;
+    std::string decorations;
+    std::string cookieShape;
+
+    OrderItem() : price(0.0), creamCheeseNuts(false) {}
 };
 
 struct OrderRecord
@@ -291,6 +299,20 @@ public:
             if (!result.empty())
                 result += "; ";
             result += items[i].product + " (" + items[i].size + ")";
+            if (!items[i].cakeFlavor.empty())
+                result += " - Flavor: " + items[i].cakeFlavor;
+            if (!items[i].icing.empty())
+            {
+                result += " - Icing: " + items[i].icing;
+                if (items[i].creamCheeseNuts)
+                    result += " with nuts";
+            }
+            if (!items[i].writing.empty())
+                result += " - Writing: " + items[i].writing;
+            if (!items[i].decorations.empty())
+                result += " - Decorations: " + items[i].decorations;
+            if (!items[i].cookieShape.empty())
+                result += " - Cut-out shape: " + items[i].cookieShape;
         }
         return result;
     }
@@ -408,7 +430,13 @@ private:
             if (i != 0)
                 result << ';';
             result << items[i].product << '|' << items[i].size << '|'
-                   << std::fixed << std::setprecision(2) << items[i].price << std::defaultfloat;
+                   << std::fixed << std::setprecision(2) << items[i].price << std::defaultfloat
+                   << '|' << encodeText(items[i].cakeFlavor)
+                   << '|' << encodeText(items[i].icing)
+                   << '|' << (items[i].creamCheeseNuts ? '1' : '0')
+                   << '|' << encodeText(items[i].writing)
+                   << '|' << encodeText(items[i].decorations)
+                   << '|' << encodeText(items[i].cookieShape);
         }
         return result.str();
     }
@@ -424,21 +452,99 @@ private:
         {
             const size_t first = entry.find('|');
             const size_t second = first == std::string::npos ? first : entry.find('|', first + 1);
-            if (first == std::string::npos || second == std::string::npos ||
-                entry.find('|', second + 1) != std::string::npos)
+            if (first == std::string::npos || second == std::string::npos)
                 return false;
             OrderItem item;
             item.product = entry.substr(0, first);
             item.size = entry.substr(first + 1, second - first - 1);
-            const std::string priceText = entry.substr(second + 1);
+            std::vector<std::string> fields;
+            size_t fieldStart = 0;
+            while (true)
+            {
+                const size_t delimiter = entry.find('|', fieldStart);
+                fields.push_back(entry.substr(fieldStart, delimiter == std::string::npos
+                    ? delimiter : delimiter - fieldStart));
+                if (delimiter == std::string::npos)
+                    break;
+                fieldStart = delimiter + 1;
+            }
+            if (fields.size() != 3 && fields.size() != 9)
+                return false;
+
+            const std::string priceText = fields[2];
             char* end = NULL;
             errno = 0;
             item.price = std::strtod(priceText.c_str(), &end);
             if (item.product.empty() || item.size.empty() || end == priceText.c_str() ||
                 *end != '\0' || errno == ERANGE || !std::isfinite(item.price) || item.price < 0.0)
                 return false;
+
+            if (fields.size() == 9)
+            {
+                if ((fields[5] != "0" && fields[5] != "1") ||
+                    !decodeText(fields[3], item.cakeFlavor) ||
+                    !decodeText(fields[4], item.icing) ||
+                    !decodeText(fields[6], item.writing) ||
+                    !decodeText(fields[7], item.decorations) ||
+                    !decodeText(fields[8], item.cookieShape))
+                    return false;
+                item.creamCheeseNuts = fields[5] == "1";
+            }
             items.push_back(item);
         }
         return !items.empty();
+    }
+
+    static std::string encodeText(const std::string& value)
+    {
+        static const char hex[] = "0123456789ABCDEF";
+        std::string encoded;
+        for (size_t i = 0; i < value.size(); ++i)
+        {
+            const unsigned char ch = static_cast<unsigned char>(value[i]);
+            if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
+                (ch >= '0' && ch <= '9') || ch == ' ' || ch == '-' || ch == '_' || ch == '.')
+                encoded += static_cast<char>(ch);
+            else
+            {
+                encoded += '%';
+                encoded += hex[ch >> 4];
+                encoded += hex[ch & 0x0F];
+            }
+        }
+        return encoded;
+    }
+
+    static bool decodeText(const std::string& value, std::string& decoded)
+    {
+        decoded.clear();
+        for (size_t i = 0; i < value.size(); ++i)
+        {
+            if (value[i] != '%')
+                decoded += value[i];
+            else
+            {
+                if (i + 2 >= value.size())
+                    return false;
+                const int high = hexValue(value[i + 1]);
+                const int low = hexValue(value[i + 2]);
+                if (high < 0 || low < 0)
+                    return false;
+                decoded += static_cast<char>((high << 4) | low);
+                i += 2;
+            }
+        }
+        return true;
+    }
+
+    static int hexValue(char value)
+    {
+        if (value >= '0' && value <= '9')
+            return value - '0';
+        if (value >= 'A' && value <= 'F')
+            return value - 'A' + 10;
+        if (value >= 'a' && value <= 'f')
+            return value - 'a' + 10;
+        return -1;
     }
 };

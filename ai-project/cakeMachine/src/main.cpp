@@ -400,7 +400,7 @@ int main()
                                             {
                                                 OrderItem item;
                                                 if (!tabBar.tabs[i].order.selectedItem(item))
-                                                    orderMessage = "Select a product and size in every item tab.";
+                                                    orderMessage = "Complete product, size, cake flavor, and icing where applicable.";
                                                 else
                                                 {
                                                     order.total += item.price;
@@ -595,7 +595,7 @@ int main()
                                 ? Color(20, 120, 40) : Color(150, 25, 25);
                             messageColor.a = static_cast<Uint8>(255.f * (1.f - elapsed / 2.f));
                             orderMessageText.setFillColor(messageColor);
-                            orderMessageText.setPosition(width * 0.25f, tabBarY + 10.f);
+                            orderMessageText.setPosition(width * 0.25f, tabBarY + tabBar.getHeight() + 10.f);
                             window.draw(orderMessageText);
                         }
                     }

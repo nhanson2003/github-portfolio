@@ -115,6 +115,8 @@ public:
         tabBarWidth = (windowWidth - (windowWidth / 6)); // initial tab width before any tabs are added
     }
 
+    float getHeight() const { return height; }
+
     void addTab(const string& title) 
     {
         float tabWidth = tabBarWidth / tabs.size(); // 5/6 * 1 / number of tabs ( + 1 is contact tab )
