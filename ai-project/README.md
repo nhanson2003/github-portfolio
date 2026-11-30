@@ -15,10 +15,10 @@ Employees log in using a 3 digit Employee Identification Number. Default is 123.
 ### Compile and Run
 From the `cakeMachine` directory:
 
-cd ai-project/cakeMachine
-cmake -B build -DCMAKE_PREFIX_PATH="$(brew --prefix sfml@2)"
-cmake --build build
-./build/cakeMachine
+cd ai-project/cakeMachine\
+cmake -B build -DCMAKE_PREFIX_PATH="$(brew --prefix sfml@2)"\
+cmake --build build\
+./build/cakeMachine\
 
 ##
 
