@@ -4,6 +4,7 @@
 
 # cake
 A WIP Order Management Software to be used at a cake shop.
+Employees log in using a 3 digit Employee Identification Number. Default is 123. Press ESC to exit the program.
 
 ## Build & Run (macOS / Linux)
 
