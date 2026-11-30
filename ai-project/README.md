@@ -24,6 +24,7 @@ cmake --build build\
 
 # Known bugs:
 
-When timeout, timeout does not clear orders
+**Fixed** When timeout, timeout does not clear orders
 This causes a tab to be opened every log in, which means it adds an item... will be fixed when order saving functionality is added
+
 
