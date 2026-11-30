@@ -30,12 +30,7 @@ public:
         }
 
         updateLayout(window.getSize());
-        sf::Text priceNotice("Prices are placeholders; edit menu.txt before taking paid orders.",
-                             *font, 16);
-        priceNotice.setFillColor(sf::Color(145, 75, 20));
-        priceNotice.setPosition(productButton.getPosition().x,
-                                productButton.getPosition().y - 53.f);
-        window.draw(priceNotice);
+        
         drawDropdown(window, productButton, "Product", product.empty() ? "Select a product" : product);
         drawDropdown(window, sizeButton, "Size", size.empty() ? "Select a size" : size);
 
@@ -50,7 +45,8 @@ public:
             if (menu->priceFor(product, size, price))
             {
                 std::ostringstream priceText;
-                priceText << "Price: $" << std::fixed << std::setprecision(2) << price;
+                if(!sizeOpen)
+                    priceText << "Price: $" << std::fixed << std::setprecision(2) << price;
                 sf::Text priceLabel(priceText.str(), *font, 20);
                 priceLabel.setFillColor(sf::Color::Black);
                 priceLabel.setPosition(productButton.getPosition().x,
