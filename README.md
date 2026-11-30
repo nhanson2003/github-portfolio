@@ -18,16 +18,11 @@
 
 ## Featured Projects
 
-### 1. AI Assistant Software Project *(In Progress)*
+### AI Assistant Software Project *(In Progress)*
 * **Overview:** **
-* **Technologies:** Python, Streamlit, LLM API
-* **Details:** See `/ai-project/README.md` and `/ai-project/requirements.md`.
+* **Technologies:** C++
+* **Details:** See [nhanson2003/cake](https://github.com/nhanson2003/cake).
 
-### 2. Course Project
-* **
-
-### 3. Personal Project
-* **
 
 ---
 
