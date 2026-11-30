@@ -21,7 +21,7 @@
 ### AI Assistant Software Project *(In Progress)*
 * **Overview:** *An AI-assisted C++ cake ordering application designed to automate custom bakery order intake, configuration, and pricing through structured input validation and modular software design. Built using AI tools across the software development lifecycle. From requirements analysis and refactoring to debugging and documentation—to streamline development productivity and ensure reliable, maintainable code.*
 * **Technologies:** C++
-* **Details:** See [nhanson2003/cake](https://github.com/nhanson2003/cake) or [ai-project/](https://github.com/nhanson2003/github-portfolio/ai-project).
+* **Details:** See [nhanson2003/cake](https://github.com/nhanson2003/cake) or [ai-project/](https://github.com/nhanson2003/github-portfolio/tree/main/ai-project).
 
 
 ---
