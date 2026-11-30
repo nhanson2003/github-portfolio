@@ -3,20 +3,60 @@
 #include <SFML/System.hpp>
 #include <fstream>
 #include <iostream>
+#include <iomanip>
 #include <map>
 #include <set>
+#include <sstream>
 #include <string>
+#include <ctime>
 #include <vector>
+#include <chrono>
 
 #include <unistd.h>
 #include "TabBar.hpp"
 #include "MyKeyboard.hpp"
 #include "IdleScreen.hpp"
 #include "Keypad.hpp"
-#include "BlinkingCursor.hpp"
+#include "OrderSearchScreen.hpp"
 
 using namespace std;
 using namespace sf;
+
+static bool pickupDateFromMonthDay(const string& monthText, const string& dayText,
+                                   string& date, string& error)
+{
+    if (monthText.empty() || dayText.empty())
+    {
+        error = "Enter the pickup month and day.";
+        return false;
+    }
+
+    const int month = atoi(monthText.c_str());
+    const int day = atoi(dayText.c_str());
+    time_t now = time(NULL);
+    tm* localTime = localtime(&now);
+    if (!localTime || month < 1 || month > 12 || day < 1)
+    {
+        error = "Enter a valid pickup month and day.";
+        return false;
+    }
+
+    const int year = localTime->tm_year + 1900;
+    const bool leapYear = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+    const int monthDays[] = {31, leapYear ? 29 : 28, 31, 30, 31, 30,
+                             31, 31, 30, 31, 30, 31};
+    if (day > monthDays[month - 1])
+    {
+        error = "The pickup day is not valid for that month.";
+        return false;
+    }
+
+    ostringstream formatted;
+    formatted << setw(4) << setfill('0') << year << '-'
+              << setw(2) << month << '-' << setw(2) << day;
+    date = formatted.str();
+    return true;
+}
 
 
 int main() 
@@ -39,6 +79,15 @@ int main()
             validEmployeeIDs.insert(employeeIDLine.substr(first, last - first + 1));
         }
     }
+
+    MenuCatalog menu;
+    string menuError;
+    if (!menu.load("menu.txt", menuError))
+    {
+        cerr << menuError << "\n";
+        return -1;
+    }
+    OrderStore orderStore("orders.csv");
 
     char cwd[1024];
     if (getcwd(cwd, sizeof(cwd)) != NULL)
@@ -89,13 +138,10 @@ int main()
         bool loggedIn = false;      // true if employee is logged in
         bool orderSearch = false;   // boolean flag tells GUI to show order search interface
         bool newEvent = false;      // true if there is a new event (click or key press)
-        bool savedOrder = false;    // true if Order is loaded from past orders. Used for cancel button logic
-        bool orderFound = false;
 
     Vector2f MousePos;          // Holds position of last mouse click | Used to check button clicks
     string employeeID = "";     // stores employee ID input during login
-    string search = "";         // stores the search, whenever search button is pressed, this is used to query the database/csv
-    string temp = "";           // temporary string to hold keyboard input and can be used by anything
+    string orderMessage;
     
     Text enteredID("ID: " + employeeID, font, 24);
     Text lengthTest("ID: 123", font, 24); // test text to get width of longest possible employee ID
@@ -172,30 +218,6 @@ int main()
             cancelItemText.setFillColor(black);
             cancelItemText.setPosition(cancelItemButton.getPosition().x + (cancelItemButton.getSize().x / 2) - (cancelItemText.getGlobalBounds().width / 2), 
                                     genericGuiText + (cancelItemButton.getSize().y / 2) - (cancelItemText.getGlobalBounds().height / 2) - 5);                                  
-        // ======= Search Bar ========
-
-        RectangleShape orderSearchBar(Vector2f(width / 1.5, height / 20));
-                    orderSearchBar.setPosition((window.getSize().x - orderSearchBar.getGlobalBounds().width - width / 5) / 2 + 50, height / 12);
-                    orderSearchBar.setFillColor(Color::Transparent);
-                    orderSearchBar.setOutlineColor(black);
-                    orderSearchBar.setOutlineThickness(2.f);
-       
-        RectangleShape searchButton(Vector2f(window.getSize().x - orderSearchBar.getGlobalBounds().width - window.getPosition().x - 300, height / 20)); 
-                    searchButton.setPosition(orderSearchBar.getPosition().x + orderSearchBar.getGlobalBounds().width + 20, height / 12);
-                    searchButton.setFillColor(Color::Transparent);
-                    searchButton.setOutlineColor(black);
-                    searchButton.setOutlineThickness(2.f);
-
-        Text orderSearchText("Search", font, 24);
-                orderSearchText.setFillColor(black);
-                orderSearchText.setPosition(searchButton.getPosition().x + (searchButton.getSize().x / 2) - (orderSearchText.getGlobalBounds().width / 2), 
-                                            searchButton.getPosition().y + (searchButton.getSize().y / 2) - (orderSearchText.getGlobalBounds().height / 2) - 5);
-
-        Text enteredSearch("" + search, font, 24);
-                enteredSearch.setFillColor(black);
-                enteredSearch.setPosition(orderSearchBar.getPosition().x + 10, orderSearchBar.getPosition().y + orderSearchBar.getGlobalBounds().height / 4 - enteredSearch.getGlobalBounds().height / 2);
-                    
-    
         // ======= Keypad Buttons =======
         map<string, CircleShape> keypadButtons; // easier to keep these here instead of in a method
         map<string, Text> keypadButtonTexts; // used only for text on buttons not for input checking
@@ -235,11 +257,13 @@ int main()
         // ==============================================================
 
     float tabBarY = topLine.getPosition().y + topLine.getSize().y; // place below topLine
-    TabBar tabBar(tabBarY, 40, width, font); // y=tabBarY, height=40
+    TabBar tabBar(tabBarY, 40, width, height, font, menu); // y=tabBarY, height=40
+    OrderSearchScreen searchScreen(font, orderStore);
+    Text orderMessageText("", font, 18);
+    orderMessageText.setFillColor(Color(150, 25, 25));
     Event event; // create an event object to handle events
     IdleScreen idleScreen(width, height, font); // create idle screen object
     Keypad keypad(width, height, font); // create keypad object
-    BlinkingCursor cursor; // custom cursor
 
     while (window.isOpen()) 
     {
@@ -251,7 +275,20 @@ int main()
                 window.close();     //exits while loop and exits program
         
 
-        if (event.type == Event::KeyPressed && newEvent == true) // checks for key press event
+        if (newEvent && event.type == Event::TextEntered && loggedIn)
+        {
+            if (orderSearch)
+                searchScreen.textEntered(event.text.unicode);
+            else
+            {
+                tabBar.textEntered(event.text.unicode);
+                orderMessage.clear();
+            }
+            newEvent = false;
+            timeoutClock.restart();
+        }
+
+        if (event.type == Event::KeyPressed && newEvent == true)
             {
                 if(timeoutClock.getElapsedTime().asSeconds() > timeoutTime) // if timed out,  ignore clicks until screen resets
                                 {
@@ -260,50 +297,36 @@ int main()
                                     continue; // continue; ignores the click until screen resets
                                 }
 
-                if(event.key.code == Keyboard::BackSpace && !employeeID.empty() && !loggedIn) // handle backspace during login
+                if (event.key.code == Keyboard::BackSpace)
+                {
+                    if (!loggedIn && !employeeID.empty())
                     {
-                        employeeID.pop_back(); // remove last character from employee ID input
+                        employeeID.pop_back();
                         cout << "LOGIN KEYPAD: Backspace pressed\n";
                     }
-                else if(!loggedIn) // ignore other key presses if not logged in
+                    else if (loggedIn && orderSearch)
+                        searchScreen.backspace();
+                    else if (loggedIn)
                     {
-                        employeeID += keyboard.check(event, loggedIn);
-
-                        if(!employeeID.empty()) // only log if something was added (ignores all non number keys)
-                            cout << "LOGIN KEYPAD: Key " << employeeID.substr(employeeID.length() - 1)  << " pressed === EmployeeId: " << employeeID << "\n";
+                        tabBar.backspace();
+                        orderMessage.clear();
                     }
-
-                if(orderSearch)
-                {
-                    temp = keyboard.check(event, loggedIn); 
-                    if(temp == "BACKSPACE")
-                        {
-                            if(!search.empty())
-                                search.pop_back();
-                            cursor.advance(enteredSearch); // takes the string
-                        }
-                    else if(temp == "ENTER")
-                        {
-                            if(!search.empty())
-                            {
-                                //searchMethod(search); // searches orders
-                                orderFound = true; // only for testing
-
-                                // search handler
-                            }
-                        }
-                    else if(!temp.empty())
-                    {
-                        search += temp;
-                        cursor.advance(enteredSearch); // takes the string
-                    }
-
-                        
                 }
+                else if (!loggedIn)
+                    employeeID += keyboard.check(event, false);
+                else if (orderSearch && event.key.code == Keyboard::Enter)
+                    searchScreen.enter();
 
                 newEvent = false; // reset new event
                 timeoutClock.restart(); // reset timer when there is activity
             }   
+
+        if (newEvent && event.type == Event::MouseWheelScrolled && loggedIn && orderSearch)
+        {
+            searchScreen.scroll(event.mouseWheelScroll.delta);
+            newEvent = false;
+            timeoutClock.restart();
+        }
 
         if(event.type == Event::MouseButtonPressed)
             {
@@ -344,16 +367,86 @@ int main()
 
                                     // Check if save order button was clicked
                                     if (saveOrderButton.getGlobalBounds().contains(MousePos)) 
+                                    {
+                                        orderMessage.clear();
+                                        if (tabBar.tabs.empty())
+                                            orderMessage = "Start a new order before saving.";
+                                        else
                                         {
-                                            cout << "Save Order Button clicked\n";
-                                            // Handle save order button click
+                                            const ContactScreen& contact = tabBar.tabs[0].order.contactInfo;
+                                            if (contact.name.find_first_not_of(" \t") == string::npos)
+                                                orderMessage = "Enter the customer's name in Contact Info.";
+                                            else if (contact.phone.find_first_not_of(" \t") == string::npos)
+                                                orderMessage = "Enter the customer's phone number in Contact Info.";
+                                            else if (contact.pickupTime.find_first_not_of(" \t") == string::npos)
+                                                orderMessage = "Enter the pickup time in Contact Info.";
+
+                                            string pickupDate;
+                                            if (orderMessage.empty())
+                                                pickupDateFromMonthDay(contact.pickupMonth, contact.pickupDay,
+                                                                       pickupDate, orderMessage);
+
+                                            OrderRecord order;
+                                            order.total = 0.0;
+                                            if (orderMessage.empty() && tabBar.tabs.size() < 2)
+                                                orderMessage = "Add at least one product tab before saving.";
+                                            for (size_t i = 1; orderMessage.empty() && i < tabBar.tabs.size(); ++i)
+                                            {
+                                                OrderItem item;
+                                                if (!tabBar.tabs[i].order.selectedItem(item))
+                                                    orderMessage = "Select a product and size in every item tab.";
+                                                else
+                                                {
+                                                    order.total += item.price;
+                                                    order.items.push_back(item);
+                                                }
+                                            }
+
+                                            if (orderMessage.empty())
+                                            {
+                                                const chrono::system_clock::time_point savedAt =
+                                                    chrono::system_clock::now();
+                                                const long long savedAtMilliseconds =
+                                                    chrono::duration_cast<chrono::milliseconds>(
+                                                        savedAt.time_since_epoch()).count();
+                                                time_t now = chrono::system_clock::to_time_t(savedAt);
+                                                tm* localTime = localtime(&now);
+                                                char createdAt[32];
+                                                if (!localTime || strftime(createdAt, sizeof(createdAt),
+                                                                           "%Y-%m-%d %H:%M:%S", localTime) == 0)
+                                                    orderMessage = "Could not read the current date and time.";
+                                                else
+                                                {
+                                                    order.id = to_string(savedAtMilliseconds);
+                                                    order.customerName = contact.name;
+                                                    order.phone = contact.phone;
+                                                    order.pickupDate = pickupDate;
+                                                    order.pickupTime = contact.pickupTime;
+                                                    order.employeeId = employeeID;
+                                                    order.status = "Pending";
+                                                    ostringstream orderedAt;
+                                                    orderedAt << createdAt << '.'
+                                                              << setw(3) << setfill('0')
+                                                              << savedAtMilliseconds % 1000;
+                                                    order.createdAt = orderedAt.str();
+                                                    if (!orderStore.save(order, orderMessage))
+                                                        cerr << orderMessage << "\n";
+                                                    else
+                                                    {
+                                                        cout << "Saved order " << order.id << ".\n";
+                                                        orderMessage = "Order saved as Pending.";
+                                                        tabBar.clearTabs();
+                                                        tabBar.addContactTab();
+                                                    }
+                                                }
+                                            }
                                         }
+                                    }
                                     else if (searchOrdersButton.getGlobalBounds().contains(MousePos)) 
                                         {
                                             cout << "Search Orders Button clicked\n";
                                             orderSearch = true; // switch to order search interface
-                                            cursor.advance(enteredSearch); // position cursor in search bar
-                                            cursor.show(true); // show cursor in search bar
+                                            searchScreen.open();
                                         }  
                                     else if (cancelOrderButton.getGlobalBounds().contains(MousePos)) 
                                         {
@@ -374,32 +467,7 @@ int main()
                                 }
                                 else if(orderSearch)
                                 {
-                                    if(searchButton.getGlobalBounds().contains(MousePos) && !search.empty())
-                                        {
-                                            //search handler (or set flag and handle elsewhere)
-                                            //searchMethod(search); // searches orders
-                                            orderFound = true; // testing purposes
-                                        }
-
-                                    if(orderFound)
-                                    {
-                                        if(editOrderButton.getGlobalBounds().contains(MousePos))
-                                            {
-                                                //loads order into ordering screen
-                                                cout << "Edit Order Button clicked\n";
-                                            }
-                                        else if(cancelOrderButton.getGlobalBounds().contains(MousePos)) 
-                                            {
-                                                // sets flag | ignored on baking list, not deleted. Can still be found.
-                                                
-                                                cout << "Order cancelled. Will no longer be visible on baking list.\n"; // not working
-                                                orderSearch = false; // return to main ordering screen
-                                                orderFound = false; // reset order found flag
-
-                                                    // sets a flag on that order to be ignored on baking list, not deleted. Can still be found.
-                                                
-                                            }
-                                    }
+                                    searchScreen.checkClick(MousePos, window.getSize(), orderSearch);
                                 }
 
 
@@ -423,7 +491,6 @@ int main()
                         keypad.draw(window); // draws keypad buttons 
 
                         enteredID.setString("ID: " + employeeID);
-                        window.draw(enteredID); 
 
                         if(employeeID.length() == 3 && validEmployeeIDs.count(employeeID) > 0)
                         {
@@ -444,6 +511,8 @@ int main()
                             cout << "===Employee ID input exceeded 3 digits. Cleared input.===\n\n";
                             employeeID = ""; // clear employee ID input
                         }
+
+                        window.draw(enteredID); // moved to after to prevent visual bugs and enfore confidentiality
                     }
                 // ====== ordering system =======
                 else if(!orderSearch && loggedIn)
@@ -469,30 +538,7 @@ int main()
                     }
                 else if(orderSearch && loggedIn)
                 {
-                    window.draw(orderSearchBar);
-                    window.draw(searchButton);
-                    window.draw(orderSearchText);
-                    enteredSearch.setString(search);
-                    window.draw(enteredSearch);
-
-                    //handle search bar logic above;
-
-                    //default displays previously taken orders or upcoming orders?
-                    //display orders here based on search criteria
-                    
-                    if(orderFound)
-                        {
-                            window.draw(cancelOrderButton);
-                            window.draw(cancelOrderText);
-                            window.draw(editOrderButton);
-                            window.draw(editOrderText);
-                        }
-
-                    // ======= Order Search Interface =======
-                    //if(orderSearch == true)
-                    //{
-                    //    // Draw search order interface
-                    //}
+                    searchScreen.draw(window);
                 }
 
                 
@@ -511,7 +557,6 @@ int main()
                         employeeID = ""; // clear employee ID input
                         orderSearch = false;
                         loggedIn = false;
-                        orderFound = false;
 
                         // must be the very last thing and only after confirmation that the order is saved
                         tabBar.clearTabs(); // delete all tabs when timed out
@@ -529,12 +574,19 @@ int main()
                 window.draw(optionsBar); // draws a semi-transparent bar behind (in front of) buttons
 
                 if(!orderSearch)
+                {
                     tabBar.draw(window);
+                    if (!orderMessage.empty())
+                    {
+                        orderMessageText.setString(orderMessage);
+                        orderMessageText.setFillColor(orderMessage == "Order saved as Pending."
+                            ? Color(20, 120, 40) : Color(150, 25, 25));
+                        orderMessageText.setPosition(width * 0.25f, tabBarY + 10.f);
+                        window.draw(orderMessageText);
+                    }
+                }
                 //tabBar.renameTab("Sample Item Name"); // testing purposes   
             }
-
-            if(orderSearch)
-                cursor.draw(window);
 
 
              if(timeoutClock.getElapsedTime().asSeconds() < timeoutTime)

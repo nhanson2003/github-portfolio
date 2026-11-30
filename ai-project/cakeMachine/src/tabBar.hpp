@@ -4,6 +4,7 @@
 #include <string>
 
 #include "OrderingScreen.hpp"
+#include "OrderData.hpp"
 
 using namespace sf;
 using namespace std;
@@ -15,8 +16,10 @@ public:
     float width, height, x, y;
     OrderingScreen order;
 
-    Tab(float width, float height, float x, float y, const Font& font, const string& title, bool contactInfo) 
-        : width(width), height(height), x(x), y(y), order(y, height, font, contactInfo)
+    Tab(float width, float height, float x, float y, const Font& font, const string& title,
+        bool contactInfo, const MenuCatalog& menu)
+        : width(width), height(height), x(x), y(y),
+          order(y, height, font, contactInfo, menu)
     {
         shape.setSize(Vector2f(width, height));
         shape.setPosition(x, y);
@@ -33,13 +36,18 @@ public:
 
     void setSize(float width, float height) 
     {
+        this->width = width;
+        this->height = height;
         shape.setSize(Vector2f(width, height));
+        centerLabel();
     }
 
     void setPosition(float x, float y) 
     {
+        this->x = x;
+        this->y = y;
         shape.setPosition(x, y);
-        label.setPosition(x + shape.getSize().x/2 - label.getLocalBounds().width/2, y + shape.getSize().y/2 - label.getLocalBounds().height/2 - 5);
+        centerLabel();
     }
 
     void rename(int newIndex) 
@@ -68,10 +76,13 @@ public:
         window.draw(label);
     }
 
-    void check(Event& event, const Vector2f& mousePos) 
+    void check(const Vector2f& mousePos, const Vector2u& windowSize)
     {
-        order.check(event, mousePos);
+        order.check(mousePos, windowSize);
     }
+
+    void textEntered(Uint32 unicode) { order.textEntered(unicode); }
+    void backspace() { order.backspace(); }
 };
 
 class TabBar {
@@ -80,6 +91,8 @@ public:
     float y, height;
     const Font& font;
     float windowWidth;
+    float windowHeight;
+    const MenuCatalog& menu;
     int currentTab = -1;
     float tabBarWidth;
     
@@ -87,8 +100,10 @@ public:
     RectangleShape addTabButton;
     Text addTabLabel;
 
-    TabBar(float y, float height, float windowWidth, const Font& font)
-        : y(y), height(height), windowWidth(windowWidth), font(font),
+    TabBar(float y, float height, float windowWidth, float windowHeight, const Font& font,
+           const MenuCatalog& menu)
+        : y(y), height(height), windowWidth(windowWidth), windowHeight(windowHeight),
+          font(font), menu(menu),
           addTabButton(Vector2f(height, height)),
           addTabLabel("+", font, 18)
     {
@@ -112,7 +127,8 @@ public:
         } 
 
         // Add new tab
-        Tab newTab(tabWidth, height, (windowWidth / 6) + ((tabs.size() - 1) * tabWidth), y, font, title, false);
+        Tab newTab(tabWidth, height, (windowWidth / 6) + ((tabs.size() - 1) * tabWidth),
+                   y, font, title, false, menu);
         tabs.push_back(newTab);
         currentTab = tabs.size() - 1; // select the new tab
     }
@@ -120,13 +136,16 @@ public:
     void addContactTab() 
     {
         // Add new tab
-        Tab newTab(windowWidth / 6, height, 0, y, font, "Contact Info", true);
+        Tab newTab(windowWidth / 6, height, 0, y, font, "Contact Info", true, menu);
         tabs.push_back(newTab);
         currentTab = 0;
     }
 
     void draw(RenderWindow& window) 
     {
+        if (tabs.empty() || currentTab < 0 || currentTab >= static_cast<int>(tabs.size()))
+            return;
+
         for (auto& tab : tabs) 
         {
             if(&tab == &tabs[currentTab])
@@ -154,13 +173,17 @@ public:
 
     void check(Event& event, const Vector2f& mousePos) 
     {
+        if (tabs.empty())
+            return;
+
         //checks add tab button
         if (addTabButton.getGlobalBounds().contains(mousePos) && tabs.size() < 6)
         {
             float tabWidth = tabBarWidth / (tabs.size() < 5 ? (tabs.size() + 1) : (tabs.size()));
 
             // Add new tab
-            Tab newTab(tabWidth, height, ((tabs.size() - 1) * tabWidth) + windowWidth / 6, y, font, "Item " + to_string(tabs.size()), false);
+            Tab newTab(tabWidth, height, ((tabs.size() - 1) * tabWidth) + windowWidth / 6,
+                       y, font, "Item " + to_string(tabs.size()), false, menu);
             tabs.push_back(newTab);
 
             //select the new tab and deselect previous
@@ -181,9 +204,22 @@ public:
         {
             if (tabs[i].shape.getGlobalBounds().contains(mousePos)) 
                 currentTab = i;
-            tabs[i].check(event, mousePos); // check each tab's ordering screen   
         }
 
+        tabs[currentTab].check(mousePos, Vector2u(static_cast<unsigned int>(windowWidth),
+                                                 static_cast<unsigned int>(windowHeight)));
+    }
+
+    void textEntered(Uint32 unicode)
+    {
+        if (currentTab >= 0 && currentTab < static_cast<int>(tabs.size()))
+        tabs[currentTab].textEntered(unicode);
+    }
+
+    void backspace()
+    {
+        if (currentTab >= 0 && currentTab < static_cast<int>(tabs.size()))
+        tabs[currentTab].backspace();
     }
 
     void closeTab()

@@ -1,73 +1,214 @@
 #pragma once
+
 #include <SFML/Graphics.hpp>
-#include <vector>
+#include <iomanip>
+#include <sstream>
 #include <string>
+#include <vector>
 
-using namespace sf;
-using namespace std;
-
-class ContactScreen
-{
-public:
-
-    ContactScreen() {}
-
-    void draw(RenderWindow& window)
-    {
-        // Draw contact information elements here
-    }
-};
-
+#include "ContactScreen.hpp"
+#include "OrderData.hpp"
 
 class OrderingScreen
 {
-    public:
-        float y;
-        float height;
-        bool isContactInfo;
-        ContactScreen contactInfo;
+public:
+    ContactScreen contactInfo;
 
-        bool setSize;
-        RectangleShape background; // will mainly be used for layout purposes
+    OrderingScreen(float y, float height, const sf::Font& font, bool isContactInfo,
+                   const MenuCatalog& menu)
+        : y(y), height(height), font(&font), isContactInfo(isContactInfo), menu(&menu),
+          contactInfo(font, y, height), productOpen(false), sizeOpen(false)
+    {
+    }
 
-            OrderingScreen(float y, float height, const Font& font, bool isContactInfo) : setSize(false), y(y), height(height), isContactInfo(isContactInfo)
+    void draw(sf::RenderWindow& window)
+    {
+        if (isContactInfo)
+        {
+            contactInfo.draw(window);
+            return;
+        }
+
+        updateLayout(window.getSize());
+        sf::Text priceNotice("Prices are placeholders; edit menu.txt before taking paid orders.",
+                             *font, 16);
+        priceNotice.setFillColor(sf::Color(145, 75, 20));
+        priceNotice.setPosition(productButton.getPosition().x,
+                                productButton.getPosition().y - 53.f);
+        window.draw(priceNotice);
+        drawDropdown(window, productButton, "Product", product.empty() ? "Select a product" : product);
+        drawDropdown(window, sizeButton, "Size", size.empty() ? "Select a size" : size);
+
+        if (productOpen)
+            drawOptions(window, productButton, menu->products());
+        else if (sizeOpen && !product.empty())
+            drawOptions(window, sizeButton, menu->sizesFor(product));
+
+        if (!product.empty() && !size.empty())
+        {
+            double price = 0.0;
+            if (menu->priceFor(product, size, price))
             {
-                if(isContactInfo)
-                    contactInfo = ContactScreen();
-
-                button1.setSize(Vector2f(200, 50));
-                button1.setPosition(100, y + height + 50);
-                button1.setFillColor(Color::Transparent);
-                button1.setOutlineColor(Color::Black);
-                button1.setOutlineThickness(2.f);
+                std::ostringstream priceText;
+                priceText << "Price: $" << std::fixed << std::setprecision(2) << price;
+                sf::Text priceLabel(priceText.str(), *font, 20);
+                priceLabel.setFillColor(sf::Color::Black);
+                priceLabel.setPosition(productButton.getPosition().x,
+                                       sizeButton.getPosition().y + sizeButton.getSize().y + 28.f);
+                window.draw(priceLabel);
             }
+        }
+    }
 
-            void draw(RenderWindow& window)
+    void check(const sf::Vector2f& mousePosition, const sf::Vector2u& windowSize)
+    {
+        if (isContactInfo)
+        {
+            contactInfo.checkClick(mousePosition, windowSize);
+            return;
+        }
+
+        updateLayout(windowSize);
+        if (productOpen)
+        {
+            const std::vector<std::string> options = menu->products();
+            const int selected = optionAt(productButton, options.size(), mousePosition);
+            if (selected >= 0)
             {
-                if(isContactInfo) // isContactInfo is a special tab that will display contact information instead of being able to order items
-                {
-                    contactInfo.draw(window);
-                    return; // skip the rest of this draw function, special case
-                }
-
-                if(!setSize)
-                {
-                    background.setSize(Vector2f(window.getSize().x, window.getSize().y - 2*(y + height -6))); // leave space for tab bar and bottom bar
-                    background.setPosition(0, y + height + 1); // position below tab bar
-                    setSize = true;
-                }
-
-                window.draw(button1);
-                //will draw ordering screen elements here            
-                //window.draw(background);
+                product = options[selected];
+                size.clear();
+                productOpen = false;
+                sizeOpen = false;
+                return;
             }
-
-            void check(Event& event, const Vector2f& mousePos) 
+        }
+        else if (sizeOpen && !product.empty())
+        {
+            const std::vector<std::string> options = menu->sizesFor(product);
+            const int selected = optionAt(sizeButton, options.size(), mousePosition);
+            if (selected >= 0)
             {
-                // Handle ordering screen events here
+                size = options[selected];
+                sizeOpen = false;
+                return;
             }
-   
-    private:
-        RectangleShape button1; // example button / text
-        RectangleShape button2; // example button
+        }
+
+        if (productButton.getGlobalBounds().contains(mousePosition))
+        {
+            productOpen = !productOpen;
+            sizeOpen = false;
+        }
+        else if (sizeButton.getGlobalBounds().contains(mousePosition) && !product.empty())
+        {
+            sizeOpen = !sizeOpen;
+            productOpen = false;
+        }
+        else
+        {
+            productOpen = false;
+            sizeOpen = false;
+        }
+    }
+
+    void textEntered(sf::Uint32 unicode)
+    {
+        if (isContactInfo)
+            contactInfo.textEntered(unicode);
+    }
+
+    void backspace()
+    {
+        if (isContactInfo)
+            contactInfo.backspace();
+    }
+
+    bool selectedItem(OrderItem& item) const
+    {
+        if (isContactInfo || product.empty() || size.empty())
+            return false;
+        item.product = product;
+        item.size = size;
+        return menu->priceFor(product, size, item.price);
+    }
+
+private:
+    float y;
+    float height;
+    const sf::Font* font;
+    bool isContactInfo;
+    const MenuCatalog* menu;
+    std::string product;
+    std::string size;
+    bool productOpen;
+    bool sizeOpen;
+    sf::RectangleShape productButton;
+    sf::RectangleShape sizeButton;
+
+    void updateLayout(const sf::Vector2u& windowSize)
+    {
+        const float x = windowSize.x * 0.1f;
+        const float width = windowSize.x * 0.38f;
+        const float top = y + height + 65.f;
+        productButton.setSize(sf::Vector2f(width, 48.f));
+        productButton.setPosition(x, top + 32.f);
+        sizeButton.setSize(sf::Vector2f(width, 48.f));
+        sizeButton.setPosition(x, top + 290.f);
+    }
+
+    void drawDropdown(sf::RenderWindow& window, const sf::RectangleShape& button,
+                      const std::string& label, const std::string& value) const
+    {
+        sf::Text title(label, *font, 18);
+        title.setFillColor(sf::Color::Black);
+        title.setPosition(button.getPosition().x, button.getPosition().y - 27.f);
+        window.draw(title);
+
+        sf::RectangleShape box = button;
+        box.setFillColor(sf::Color::White);
+        box.setOutlineColor(sf::Color::Black);
+        box.setOutlineThickness(2.f);
+        window.draw(box);
+
+        sf::Text text(value, *font, 19);
+        text.setFillColor(sf::Color::Black);
+        text.setPosition(button.getPosition().x + 10.f, button.getPosition().y + 9.f);
+        window.draw(text);
+    }
+
+    void drawOptions(sf::RenderWindow& window, const sf::RectangleShape& button,
+                     const std::vector<std::string>& options) const
+    {
+        const float rowHeight = 38.f;
+        for (size_t i = 0; i < options.size(); ++i)
+        {
+            sf::RectangleShape row(sf::Vector2f(button.getSize().x, rowHeight));
+            row.setPosition(button.getPosition().x,
+                            button.getPosition().y + button.getSize().y + i * rowHeight);
+            row.setFillColor(sf::Color::White);
+            row.setOutlineColor(sf::Color(110, 110, 110));
+            row.setOutlineThickness(1.f);
+            window.draw(row);
+
+            sf::Text text(options[i], *font, 17);
+            text.setFillColor(sf::Color::Black);
+            text.setPosition(row.getPosition().x + 9.f, row.getPosition().y + 7.f);
+            window.draw(text);
+        }
+    }
+
+    int optionAt(const sf::RectangleShape& button, size_t count,
+                 const sf::Vector2f& mousePosition) const
+    {
+        const float rowHeight = 38.f;
+        const float top = button.getPosition().y + button.getSize().y;
+        if (mousePosition.x < button.getPosition().x ||
+            mousePosition.x > button.getPosition().x + button.getSize().x ||
+            mousePosition.y < top)
+            return -1;
+        const size_t index = static_cast<size_t>((mousePosition.y - top) / rowHeight);
+        if (index >= count)
+            return -1;
+        return static_cast<int>(index);
+    }
 };

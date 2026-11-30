@@ -12,6 +12,7 @@ set(CMAKE_MAKEFILE_DEPENDS
   "CMakeFiles/4.5.1/CMakeCXXCompiler.cmake"
   "CMakeFiles/4.5.1/CMakeSystem.cmake"
   "/Users/nicholas/github-portfolio/ai-project/cakeMachine/employee_ids.txt"
+  "/Users/nicholas/github-portfolio/ai-project/cakeMachine/menu.txt"
   "/opt/homebrew/opt/sfml@2/lib/cmake/SFML/SFMLConfig.cmake"
   "/opt/homebrew/opt/sfml@2/lib/cmake/SFML/SFMLConfigDependencies.cmake"
   "/opt/homebrew/opt/sfml@2/lib/cmake/SFML/SFMLConfigVersion.cmake"
@@ -58,6 +59,7 @@ set(CMAKE_MAKEFILE_OUTPUTS
 # Byproducts of CMake generate step:
 set(CMAKE_MAKEFILE_PRODUCTS
   "employee_ids.txt"
+  "menu.txt"
   "CMakeFiles/CMakeDirectoryInformation.cmake"
   )
 
