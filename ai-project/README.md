@@ -1,5 +1,5 @@
 ## Original Repository Before Sub Tree Merge
-[cake](https://github.com/nhanson2003/cake)
+## [Click Me](https://github.com/nhanson2003/cake)
 
 # cake
 A WIP Order Management Software to be used at a cake shop.
