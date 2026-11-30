@@ -1,17 +1,18 @@
-# Edit prices to match your menu. Format: product|size|price
-# Prices are zero-valued placeholders until replaced.
-Round Cake|6 inch|0.00
-Round Cake|8 inch|0.00
-Round Cake|10 inch|0.00
-Sheet Cake|Quarter sheet|0.00
-Sheet Cake|Half sheet|0.00
-Sheet Cake|Full sheet|0.00
-Cupcakes|Half dozen|0.00
-Cupcakes|1 dozen|0.00
-Cupcakes|2 dozen|0.00
-Cookies|Half dozen|0.00
-Cookies|1 dozen|0.00
-Cookies|2 dozen|0.00
-Cookie Cakes|10 inch|0.00
-Cookie Cakes|12 inch|0.00
-Cookie Cakes|16 inch|0.00
+# Format: product|size|price
+Round Cake|6 inch|12.00
+Round Cake|1-9 inch|27.00
+Round Cake|2-9 inch|54.00
+Sheet Cake|9x13|45.00
+Sheet Cake|11x15|72.00
+Sheet Cake|12x18|98.00
+Cupcakes|Half dozen|12.00
+Cupcakes|1 dozen|20.00
+Cupcakes|2 dozen|40.00
+Cut Outs|Half dozen|12.00
+Cut Outs|1 dozen|24.00
+Cut Outs|2 dozen|48.00
+Cookie Cakes|10 inch|25.00
+Cookie Cakes|12 inch|30.00
+Cookie Cakes|14 inch|35.00
+Cookie Cakes|11x15|40.00
+Cookie Cakes|12x18|45.00

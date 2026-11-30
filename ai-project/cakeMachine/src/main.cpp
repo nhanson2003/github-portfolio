@@ -131,6 +131,7 @@ int main()
         logoText.setFillColor(black);
 
     Clock timeoutClock;
+    Clock orderMessageClock;
     int timeoutTime = 10;       // How long (in seconds) before idle timeout; 10 seconds for testing
 
     //============= Boolean Flags ================
@@ -363,7 +364,12 @@ int main()
                             else if(loggedIn == true && !orderSearch) //buttons from main ordering screen
                                 {
 
+                                    const int previousTab = tabBar.currentTab;
+                                    const size_t previousTabCount = tabBar.tabs.size();
                                     tabBar.check(event, MousePos); // check if tab bar was clicked
+                                    if (tabBar.currentTab != previousTab ||
+                                        tabBar.tabs.size() != previousTabCount)
+                                        orderMessage.clear();
 
                                     // Check if save order button was clicked
                                     if (saveOrderButton.getGlobalBounds().contains(MousePos)) 
@@ -440,6 +446,7 @@ int main()
                                                     }
                                                 }
                                             }
+                                            orderMessageClock.restart();
                                         }
                                     }
                                     else if (searchOrdersButton.getGlobalBounds().contains(MousePos)) 
@@ -578,11 +585,19 @@ int main()
                     tabBar.draw(window);
                     if (!orderMessage.empty())
                     {
-                        orderMessageText.setString(orderMessage);
-                        orderMessageText.setFillColor(orderMessage == "Order saved as Pending."
-                            ? Color(20, 120, 40) : Color(150, 25, 25));
-                        orderMessageText.setPosition(width * 0.25f, tabBarY + 10.f);
-                        window.draw(orderMessageText);
+                        const float elapsed = orderMessageClock.getElapsedTime().asSeconds();
+                        if (elapsed >= 2.f)
+                            orderMessage.clear();
+                        else
+                        {
+                            orderMessageText.setString(orderMessage);
+                            Color messageColor = orderMessage == "Order saved as Pending."
+                                ? Color(20, 120, 40) : Color(150, 25, 25);
+                            messageColor.a = static_cast<Uint8>(255.f * (1.f - elapsed / 2.f));
+                            orderMessageText.setFillColor(messageColor);
+                            orderMessageText.setPosition(width * 0.25f, tabBarY + 10.f);
+                            window.draw(orderMessageText);
+                        }
                     }
                 }
                 //tabBar.renameTab("Sample Item Name"); // testing purposes   
