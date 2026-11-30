@@ -1,0 +1,8 @@
+# cake
+A WIP Order Management Software to be used at a cake shop.
+
+Known bugs:
+
+When timeout, timeout does not clear orders
+This causes a tab to be opened every log in, which means it adds an item... will be fixed when order saving functionality is added
+

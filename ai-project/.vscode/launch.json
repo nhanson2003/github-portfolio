@@ -1,0 +1,16 @@
+{
+  "configurations": [
+    {
+      "name": "Launch cakeMachine",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/cakeMachine/build/cakeMachine",
+      "args": [],
+      "cwd": "${workspaceFolder}/cakeMachine",
+      "stopAtEntry": false,
+      "environment": [],
+      "externalConsole": false,
+      "MIMode": "lldb"
+    }
+  ]
+}
