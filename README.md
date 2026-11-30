@@ -36,5 +36,5 @@
 
 ## Contact
 * **GitHub:** (https://github.com/nhanson2003/github-portfolio.git)
-* **LinkedIn:** 
-* **Email:** 
+* **LinkedIn:** (www.linkedin.com/in/nwhanson)
+* **Email:** [nicholashanson03@gmail.com](mailto:nicholashanson03@gmail.com)
