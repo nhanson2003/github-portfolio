@@ -18,7 +18,7 @@ From the `cakeMachine` directory:
 cd ai-project/cakeMachine\
 cmake -B build -DCMAKE_PREFIX_PATH="$(brew --prefix sfml@2)"\
 cmake --build build\
-./build/cakeMachine\
+./build/cakeMachine
 
 ##
 
